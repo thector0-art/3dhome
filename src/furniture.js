@@ -54,7 +54,8 @@ const FIXED = [
   F('counter','ㄷ자 조리대',904,451.5,180,200,60,87,'#f3f2ef',{...FIX,penin:1,top:'#7d7873'}),
   F('upper','상부장 (왼쪽)',814,315,90,184,35,85,'#f3f2ef',{...FIX,y:150,hood:1}), F('upper','상부장 (창쪽)',965,234,0,235,35,85,'#f3f2ef',{...FIX,y:150,rail:1}),
   F('oventower','오븐·수납장',1213,476,270,122,72,230,'#23262a',FIX),
-  F('tub','욕조',345,575,90,152,72,55,'#f8f8f7',FIX), F('basin','세면대',430,511,0,60,38,85,'#fafafa',FIX), F('toilet','변기',516,526,0,40,65,75,'#fafafa',FIX),
+  F('tub','욕조',345,575,90,152,72,55,'#f8f8f7',{...FIX,real:1}), F('basin','세면대',430,520,0,60,46,85,'#fafafa',{...FIX,real:1}), F('toilet','변기',516,528,0,40,66,75,'#fafafa',{...FIX,real:1}),
+  F('bathwall','욕실 거울장·선반',471.5,497,0,147,15,215,'#d6d0c9',FIX),
   F('basin','안방 세면대',1293,562,90,60,42,85,'#fafafa',FIX), F('toilet','안방 변기',1307,652,90,40,65,75,'#fafafa',FIX),
 ];
 const LIVING_FIXED = [ F('closet','거실 붙박이장',470,1000,90,318,60,230,'#efece6',{...FIX,curtain:1}), F('tv','벽걸이 TV',1248,995,270,145,6,83,'#17191c',{y:85}) ];
@@ -91,7 +92,10 @@ const HALL_WALL = [
   F('rug','욕실 앞 줄무늬 매트',500,705,0,70,46,1,'#8a857c',{stripe:1}), F('stepstool','원목 스텝 스툴',415,699,0,42,38,50,'#d6a86a',{wood:1}),
 ];
 const ENTRY_NOW = [ ...ENTRY_CLEAN, F('shoes','신발들',222.5,722,0,40,100,11,'#26282b',{y:-6}) ];
-const HALL_NOW = [ ...HALL_WALL, F('drawers','화이트우드 서랍장',612,701.5,0,80,45,95,'#f0ebdf',{rows:4,deco:1}), F('stepstool','원목 발판 (손세정제)',552,696,0,24,34,24,'#c79a67',{wood:1,soap:1}), F('doll','인형의 집',686,560,90,75,30,45,'#f08db0'), F('basket','빨래 바구니',688,622,90,40,32,60,'#f3f1ec'), ...ENTRY_NOW ];
+// 현관 쪽 욕실: 사진 기준
+const BATH_CLEAN = [ F('stepstool','욕실 2단 발판',424,566,0,40,40,34,'#e6dfd0',{pad:1}), F('bathshelf','욕조 위 선반 (바구니)',345,645,180,62,26,45,'#9ba1a5',{y:165}), F('towels','수건걸이',420,653,180,54,12,80,'#c9c48f',{y:70}) ];
+const BATH_NOW = [ ...BATH_CLEAN, F('slippers','욕실 슬리퍼',500,632,0,62,40,9,'#3a3d42'), F('bucket','민트색 양동이',551,729,0,26,26,22,'#a9cdbf') ];
+const HALL_NOW = [ ...HALL_WALL, ...BATH_NOW, F('drawers','화이트우드 서랍장',612,701.5,0,80,45,95,'#f0ebdf',{rows:4,deco:1}), F('stepstool','원목 발판 (손세정제)',552,696,0,24,34,24,'#c79a67',{wood:1,soap:1}), F('doll','인형의 집',686,560,90,75,30,45,'#f08db0'), F('basket','빨래 바구니',688,622,90,40,32,60,'#f3f1ec'), ...ENTRY_NOW ];
 const LIVING_NOW = [
   F('sofa1','모듈 소파 (긴 쪽)',805,1030,90,215,95,70,'#ddd3c5'), F('sofa1','모듈 소파 (짧은 쪽)',1000,880,0,180,90,70,'#ddd3c5'),
   F('shelf','흰색 책장 2x2 (소파 뒤)',728,1088,270,80,36,78,'#f7f6f3',{cols:2,rows:2,fill:1}), F('shelf','흰색 책장',705,1155.5,180,80,35,120,'#f7f6f3',{cols:2,rows:3,fill:1}), F('vases','꽃병·램프',705,1155,180,66,26,46,'#5d5358',{y:120}),
@@ -168,7 +172,7 @@ const LIVING_TIDY = [
   F('kchair','곰돌이 의자',690,1088,270,45,42,52,'#a9d3cb'), F('table','블랙 사이드 테이블',955,1155,180,105,40,45,'#1f2022'), F('beanbag','빈백',1148,1060,0,90,90,45,'#a88a64'),
   F('drawers','서랍장',1229,1125,270,80,45,90,'#e5dccd',{rows:4}), F('purifier','공기청정기',1228,850,270,50,38,100,'#f0f0ee'),
 ];
-const HALL_TIDY = [ ...HALL_WALL, F('basket','빨래 바구니',688,600,90,45,32,60,'#f3f1ec'), F('basket','빨래 바구니',688,545,90,45,32,60,'#f3f1ec'), ...ENTRY_CLEAN ];
+const HALL_TIDY = [ ...HALL_WALL, ...BATH_CLEAN, F('basket','빨래 바구니',688,600,90,45,32,60,'#f3f1ec'), F('basket','빨래 바구니',688,545,90,45,32,60,'#f3f1ec'), ...ENTRY_CLEAN ];
 const KITCHEN_TIDY = [ ...KITCHEN_NOW.filter(i=>!['monitor','tlamp','sinkprops','peninprops'].includes(i.k)), F('tlamp','버섯 램프',930,517,0,25,25,34,'#ffffff',{y:87}) ];
 const base = [...FIXED, ...LIVING_FIXED, ...MAIN_REAL, ...MAIN_EST];
 const PRESETS = [

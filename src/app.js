@@ -8,12 +8,12 @@ const clone = o => JSON.parse(JSON.stringify(o));
 const isLocalFile = location.protocol === 'file:' || location.hostname === 'localhost';
 const defaultHouse = () => ({ scale:HOUSE.scale, height:HOUSE.height, floor:'oak', wall:'#f7f5f1', accent:'#b9ac98', updated:0 });
 // 내부 저장 단위: 위치 m, 크기 cm
-const fromPreset = p => ({ id:p.id, name:p.name, scale:HOUSE.scale, v:5, updated:0, items:p.items.map(i=>({...i,id:uid(),x:i.x*HOUSE.scale,z:i.z*HOUSE.scale})) });
+const fromPreset = p => ({ id:p.id, name:p.name, scale:HOUSE.scale, v:6, updated:0, items:p.items.map(i=>({...i,id:uid(),x:i.x*HOUSE.scale,z:i.z*HOUSE.scale})) });
 let house = defaultHouse(), plans = PRESETS.map(fromPreset), curId = 'now', opts = { snap:true, walls:'auto', night:false, names:true, eye:1.6 };
 try { const s = JSON.parse(localStorage.getItem(KEY)); if (s?.plans?.length) { house = {...house,...s.house}; plans = s.plans; curId = s.cur; opts = {...opts,...s.opts}; } } catch {}
 const plan = () => plans.find(p=>p.id===curId) || plans[0];
 /* 저장된 배치안에 남은 옛 '추정' 안방 가구를 사진 기준 가구로 바꿈. 사용자가 옮긴 경우는 그대로 둠 */
-const VER = 5;
+const VER = 6;
 const swapItems=(p,olds,add)=>{ const k=p.scale||HOUSE.scale, hit=olds.map(([n,x,z,r])=>p.items.find(i=>i.n===n&&i.r===r&&Math.hypot(i.x/k-x,i.z/k-z)<14)); if(hit.some(i=>!i)) return false;
   const q=fromPreset({items:add}).items; q.forEach(i=>{ i.x*=k/HOUSE.scale; i.z*=k/HOUSE.scale; if(i.fx) i.w=Math.round(i.w*k/HOUSE.scale*10)/10; }); p.items=[...p.items.filter(i=>!hit.includes(i)),...q]; if(p.updated) p.updated=Date.now(); return true; };
 const rescaled=(add,p)=>{ const t={scale:p.scale,items:[]}; swapItems(t,[],add); return t.items; };
@@ -30,6 +30,8 @@ function migrate(p) {
   if ((p.v||1)<5) { const tidy=(p.base||p.id)==='tidy', pen=swapItems(p,[['ㄷ자 조리대',904,451.5,0]],FIXED.filter(i=>i.penin));
     for (const i of p.items) if (i.fx) { const f=FIXED.find(q=>q.n===i.n&&(q.k==='counter'||q.k==='upper')); if (f) for (const q of ['c','top','hood','rail']) if (f[q]) i[q]=f[q]; }
     swapItems(p,[['세탁·건조 타워 (추정)',1418,263,0]],tidy?UTIL_CLEAN:UTIL_NOW); if (pen) p.items.push(...rescaled(tidy?KITCHEN_PROPS.slice(1):KITCHEN_PROPS,p)); swapItems(p,[['모니터',880,514,0]],PENIN_PROPS); }
+  if ((p.v||1)<6) { for (const i of p.items) if (i.fx) { const f=FIXED.find(q=>q.n===i.n&&q.real); if (f) { i.real=1; i.d=f.d; i.x=f.x*k; i.z=f.z*k; } }
+    p.items.push(...rescaled([...FIXED.filter(i=>i.k==='bathwall'),...((p.base||p.id)==='tidy'?BATH_CLEAN:BATH_NOW)],p)); }
   for (const i of p.items) if (i.n==='거울'&&Math.hypot(i.x/k-776,i.z/k-1176)<6) i.x=784*k;
   p.v=VER; return p;
 }
@@ -68,15 +70,16 @@ function overlap(A,B,eps=.02) { // 분리축 검사: 겹친 깊이가 eps보다 
   return true;
 }
 const FLAT = ['rug','orug','hrug'], isFlat = i => FLAT.includes(i.k), SEAT=['chair','high','achair','task','kchair','bench','ottoman'], TABLE=['table','otable','desk','ktable','deskhutch','loft','dresserdesk'];
+const NOHIT=['walllamp','apron','slippers']; // 벽·문에 붙거나 납작해서 겹침을 따지지 않음
 const SOFT=['plant','tree']; // 잎·가지는 살짝 겹쳐도 되므로 줄기 주변만 검사
 const yR = i => [(i.y||0),(i.y||0)+i.h];
 function check(items) {
   const out=[], c=new Map(items.map(i=>[i,corners(SOFT.includes(i.k)?{...i,w:i.w*.45,d:i.d*.45}:i)]));
-  items.forEach((i,n)=>{ if (isFlat(i)||['walllamp','apron'].includes(i.k)) return;
+  items.forEach((i,n)=>{ if (isFlat(i)||NOHIT.includes(i.k)) return;
     if (!i.fx && (i.y||0)<200 && wallRects.some(r=>overlap(c.get(i),rectC(r),.035))) out.push({a:i,t:'벽과 겹침'});
     if ((i.y||0)<200) for (const z of doorZones) if (overlap(c.get(i),rectC(z),.04)) { out.push({a:i,t:'문 여닫는 자리에 걸림'}); break; }
     if (yR(i)[1]>house.height*100+1) out.push({a:i,t:`천장(${Math.round(house.height*100)}cm)보다 높음`});
-    for (const j of items.slice(n+1)) { if (isFlat(j)||['walllamp','apron'].includes(j.k)||(i.fx&&j.fx)) continue; const [a0,a1]=yR(i),[b0,b1]=yR(j); if (Math.min(a1,b1)-Math.max(a0,b0)<2) continue;
+    for (const j of items.slice(n+1)) { if (isFlat(j)||NOHIT.includes(j.k)||(i.fx&&j.fx)) continue; const [a0,a1]=yR(i),[b0,b1]=yR(j); if (Math.min(a1,b1)-Math.max(a0,b0)<2) continue;
       if ((SEAT.includes(i.k)&&TABLE.includes(j.k))||(SEAT.includes(j.k)&&TABLE.includes(i.k))) continue; // 의자는 책상 밑에 들어갈 수 있음
       if (overlap(c.get(i),c.get(j))) out.push({a:i,b:j,t:`'${j.n}'와(과) 겹침`}); }
   });
@@ -122,7 +125,7 @@ function buildHouse() {
   const bx=(g,m,x0,x1,y0,y1,z0,z1,sh=true)=>{ const o=new T.Mesh(UB,m); o.scale.set(x1-x0,y1-y0,z1-z0); o.position.set((x0+x1)/2,(y0+y1)/2,(z0+z1)/2); o.castShadow=o.receiveShadow=sh; g.add(o); return o; };
   // 바닥
   const floors={wood:FLOORS[house.floor]||FLOORS.oak,tile:FLOORS.marble}; const fm={};
-  for (const k of ['wood','tile','dark','deck','deckd','mat']) { const f=k==='mat'?(house.floor==='oak'?FLOORS.mat:floors.wood):k==='deck'||k==='deckd'?FLOORS[k]:k==='dark'?{m:.6,draw:(x,q)=>{x.fillStyle='#a3a7aa';x.fillRect(0,0,q,q);x.strokeStyle='#8a8f92';x.lineWidth=4;x.strokeRect(0,0,q,q);x.strokeRect(0,0,q/2,q/2);x.strokeRect(q/2,q/2,q/2,q/2)}}:floors[k]; f.tex||=canvasTex(1024,f.draw); fm[k]=new T.MeshStandardMaterial({map:f.tex,roughness:k==='wood'?.55:.4}); fm[k].userData.m=f.m; }
+  for (const k of ['wood','tile','dark','deck','deckd','mat','batht']) { const f=k==='batht'?BATHFLOOR:k==='mat'?(house.floor==='oak'?FLOORS.mat:floors.wood):k==='deck'||k==='deckd'?FLOORS[k]:k==='dark'?{m:.6,draw:(x,q)=>{x.fillStyle='#a3a7aa';x.fillRect(0,0,q,q);x.strokeStyle='#8a8f92';x.lineWidth=4;x.strokeRect(0,0,q,q);x.strokeRect(0,0,q/2,q/2);x.strokeRect(q/2,q/2,q/2,q/2)}}:floors[k]; f.tex||=canvasTex(1024,f.draw); fm[k]=new T.MeshStandardMaterial({map:f.tex,roughness:k==='wood'?.55:.4}); fm[k].userData.m=f.m; }
   let X0=1e9,X1=-1e9,Z0=1e9,Z1=-1e9;
   for (const r of HOUSE.rooms) for (const [a,b,c,d] of r.rects) { const w=(c-a)*s,h=(d-b)*s, g=new T.PlaneGeometry(w,h), m=fm[r.floor], uv=g.attributes.uv, ps=g.attributes.position; for(let i=0;i<uv.count;i++) uv.setXY(i,(ps.getX(i)+(a+c)/2*s)/m.userData.m,(ps.getY(i)-(b+d)/2*s)/m.userData.m);
     const o=new T.Mesh(g,m); o.rotation.x=-Math.PI/2; o.position.set((a+c)/2*s,-(r.drop||0),(b+d)/2*s); o.receiveShadow=true; houseG.add(o); X0=Math.min(X0,a*s);X1=Math.max(X1,c*s);Z0=Math.min(Z0,b*s);Z1=Math.max(Z1,d*s); }
@@ -153,9 +156,11 @@ function buildHouse() {
       else { // 여닫이문
         for(const x of[o.a+.02,o.b-.02]) seg(full,white,x-.02,x+.02,0,head,w.t+.02); const L=o.b-o.a-.04, hp=o.hinge==='a'?o.a+.02:o.b-.02, f=w.fixed+o.dir*w.t/2; const leaf=o.entry?mat('#5a4c42'):white;
         const q=w.hz?bx(full,leaf,hp-.02,hp+.02,.005,head-.01,Math.min(f,f+o.dir*L),Math.max(f,f+o.dir*L)):bx(full,leaf,Math.min(f,f+o.dir*L),Math.max(f,f+o.dir*L),.005,head-.01,hp-.02,hp+.02);
+        if(o.mold&&w.hz){ const ln=mat('#c9c7c1'),st=mat('#8f9498',{metalness:.7,roughness:.4}),gd=mat('#d9d3bd'), Z=q=>f+o.dir*q; for(const e of[-1,1]){ const x=hp+e*.021, v=(z,y0,y1)=>bx(full,ln,x-.002,x+.002,y0,y1,z-.004,z+.004,false), h=y=>bx(full,ln,x-.002,x+.002,y,y+.008,Math.min(Z(.13),Z(L-.13)),Math.max(Z(.13),Z(L-.13)),false); v(Z(.13),.2,head-.17); v(Z(L-.13),.2,head-.17); h(.2); h(head-.17); }
+          for(const y of[.2,1.4,1.75]) bx(full,st,hp-.024,hp+.024,y,y+.1,Math.min(f,Z(.03)),Math.max(f,Z(.03)),false); for(const x of[o.a,o.b]) bx(full,gd,x-.014,x+.014,0,1,w.fixed-o.dir*(w.t/2+.03),w.fixed-o.dir*(w.t/2+.005),false); }
         const pts=[],sg=o.hinge==='a'?1:-1; for(let i=0;i<=16;i++){ const t=i/16*Math.PI/2,u=hp+sg*Math.cos(t)*L,v=w.fixed+o.dir*Math.sin(t)*L; pts.push(w.hz?new T.Vector3(u,2.6,v):new T.Vector3(v,2.6,u)); } pts.push(w.hz?new T.Vector3(hp,2.6,w.fixed):new T.Vector3(w.fixed,2.6,hp)); planG.add(new T.Line(new T.BufferGeometry().setFromPoints(pts),lineM)); } }
     solid(p,e);
-    for (const [px,side,a,b,col,top] of HOUSE.paint) { if(px.join()!==w.px.join()) continue; const M=mat(col,{roughness:.92}), y1=top||H, off=side*(w.t/2+.003); let u=a*s; const put=(x0,x1,h0,h1)=>{ if(x1-x0>.005&&h1-h0>.005) seg(full,M,x0-.002,x1+.002,h0,h1,.004,off).castShadow=false; };
+    for (const [px,side,a,b,col,top] of HOUSE.paint) { if(px.join()!==w.px.join()) continue; const tl=/^tile/.test(col), M=tl?mat('#ffffff',{map:tileTex(col==='tilegrid'),roughness:.35}):mat(col,{roughness:.92}), y1=top||H, off=side*(w.t/2+.003); let u=a*s; const put=(x0,x1,h0,h1)=>{ if(x1-x0>.005&&h1-h0>.005&&tl){ const g=new T.PlaneGeometry(x1-x0,h1-h0), v=g.attributes.uv; for(let i=0;i<4;i++) v.setXY(i,(x0-a*s+v.getX(i)*(x1-x0))/.6,(h0+v.getY(i)*(h1-h0))/.6); const o=new T.Mesh(g,M), c=(x0+x1)/2, f=w.fixed+side*(w.t/2+.004); o.position.set(w.hz?c:f,(h0+h1)/2,w.hz?f:c); o.rotation.y=w.hz?(side>0?0:Math.PI):side*Math.PI/2; o.receiveShadow=true; full.add(o); } else if(x1-x0>.005&&h1-h0>.005) seg(full,M,x0-.002,x1+.002,h0,h1,.004,off).castShadow=false; };
       for(const o of w.ops){ if(o.b<a*s||o.a>b*s) continue; put(u,o.a,0,y1); put(o.a,o.b,o.head||2.1,y1); if(o.t==='win') put(o.a,o.b,0,Math.min(o.sill,y1)); u=o.b; } put(u,b*s,0,y1); }
     for (const [px,side,a,b,ln] of HOUSE.trims) if(px.join()===w.px.join()) { const m=mat('#f3f0ea'); seg(full,m,a*s,b*s,H-.2,H-.03,.02,side*(w.t/2+.01)); seg(full,m,a*s,b*s+.02,H-.05,H-.01,.05,side*(w.t/2+.025)); for(const x of ln) seg(full,mat('#cfcbc3'),x*s-.003,x*s+.003,.02,H-.2,.003,side*(w.t/2+.0015)).castShadow=false; }
     houseG.add(full,low); wallGs.push({w,full,low});
@@ -170,6 +175,9 @@ function buildHouse() {
   { const a=500*s,b=1225*s,c=850*s,d=1150*s, m=mat('#f3efe7',{roughness:.9}); for(const[i,t,y]of[[0,.1,.05],[.1,.05,.08]]){ bx(ceilG,m,a+i,b-i,H-y,H,c+i,c+i+t,false);bx(ceilG,m,a+i,b-i,H-y,H,d-i-t,d-i,false);bx(ceilG,m,a+i,a+i+t,H-y,H,c+i,d-i,false);bx(ceilG,m,b-i-t,b-i,H-y,H,c+i,d-i,false);}
     const L=mat('#ffffff',{emissive:'#fff4e2',emissiveIntensity:.7}); for(const x of[930,1000,1070]) bx(ceilG,L,x*s-.28,x*s+.28,H-.1,H-.005,1000*s-.28,1000*s+.28,false); bx(ceilG,L,640*s-.35,640*s+.35,H-.1,H-.005,1000*s-.35,1000*s+.35,false); }
   { const m=mat('#f4f4f2'),v=mat('#c9ccce'); for(const [x,z] of [[1090,1140],[1440,1055]]){ bx(ceilG,m,x*s-.6,x*s+.6,H-.035,H,z*s-.23,z*s+.23,false); bx(ceilG,v,x*s-.52,x*s+.52,H-.04,H-.034,z*s+.1,z*s+.15,false); } }
+  { // 현관 쪽 욕실: 매입등, 긴 등, 환풍기
+    const L=mat('#ffffff',{emissive:'#ffffff',emissiveIntensity:.8}),w=mat('#f1f1ef'),X=345*s,o=new T.Mesh(new T.CylinderGeometry(.1,.1,.012,28),w),q=new T.Mesh(new T.CylinderGeometry(.08,.08,.016,28),L); o.position.set(X,H-.006,575*s); q.position.set(X,H-.008,575*s); ceilG.add(o,q);
+    bx(ceilG,w,440*s,520*s,H-.012,H,512*s,528*s,false); bx(ceilG,L,443*s,517*s,H-.016,H-.01,515*s,525*s,false); bx(ceilG,w,330*s,362*s,H-.025,H,494*s,522*s,false); }
   { // 주방 매입등, 다용도실 천장등·환기장치·배관
     const L=mat('#ffffff',{emissive:'#ffffff',emissiveIntensity:.8}),f=mat('#e9e9e6'),w=mat('#f6f6f4'),g=mat('#c3c9cd',{roughness:.6});
     for(const [x,z,a,b] of [[880,335,.16,.6],[1000,285,.6,.16]]){ bx(ceilG,f,x*s-a-.03,x*s+a+.03,H-.012,H,z*s-b-.03,z*s+b+.03,false); bx(ceilG,L,x*s-a,x*s+a,H-.016,H-.01,z*s-b,z*s+b,false); }
