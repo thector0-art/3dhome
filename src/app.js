@@ -8,12 +8,12 @@ const clone = o => JSON.parse(JSON.stringify(o));
 const isLocalFile = location.protocol === 'file:' || location.hostname === 'localhost';
 const defaultHouse = () => ({ scale:HOUSE.scale, height:HOUSE.height, floor:'oak', wall:'#f7f5f1', accent:'#b9ac98', updated:0 });
 // 내부 저장 단위: 위치 m, 크기 cm
-const fromPreset = p => ({ id:p.id, name:p.name, scale:HOUSE.scale, v:4, updated:0, items:p.items.map(i=>({...i,id:uid(),x:i.x*HOUSE.scale,z:i.z*HOUSE.scale})) });
+const fromPreset = p => ({ id:p.id, name:p.name, scale:HOUSE.scale, v:5, updated:0, items:p.items.map(i=>({...i,id:uid(),x:i.x*HOUSE.scale,z:i.z*HOUSE.scale})) });
 let house = defaultHouse(), plans = PRESETS.map(fromPreset), curId = 'now', opts = { snap:true, walls:'auto', night:false, names:true, eye:1.6 };
 try { const s = JSON.parse(localStorage.getItem(KEY)); if (s?.plans?.length) { house = {...house,...s.house}; plans = s.plans; curId = s.cur; opts = {...opts,...s.opts}; } } catch {}
 const plan = () => plans.find(p=>p.id===curId) || plans[0];
 /* 저장된 배치안에 남은 옛 '추정' 안방 가구를 사진 기준 가구로 바꿈. 사용자가 옮긴 경우는 그대로 둠 */
-const VER = 4;
+const VER = 5;
 const swapItems=(p,olds,add)=>{ const k=p.scale||HOUSE.scale, hit=olds.map(([n,x,z,r])=>p.items.find(i=>i.n===n&&i.r===r&&Math.hypot(i.x/k-x,i.z/k-z)<14)); if(hit.some(i=>!i)) return false;
   const q=fromPreset({items:add}).items; q.forEach(i=>{ i.x*=k/HOUSE.scale; i.z*=k/HOUSE.scale; if(i.fx) i.w=Math.round(i.w*k/HOUSE.scale*10)/10; }); p.items=[...p.items.filter(i=>!hit.includes(i)),...q]; if(p.updated) p.updated=Date.now(); return true; };
 const rescaled=(add,p)=>{ const t={scale:p.scale,items:[]}; swapItems(t,[],add); return t.items; };
@@ -27,6 +27,9 @@ function migrate(p) {
   swapItems(p,[['흰색 수납장',728,985,270],['흰색 책장',705,1156,180],['주방놀이',588,1155,180],['트램펄린',640,970,0],['원형 러그',590,1070,0]],LIVING_NOW.filter(i=>/흰색 책장|꽃병|주방놀이|트램펄린|러그|인형 바구니|놀이 책상|블록|장난감|수레|스툴|외투|올리브|벽등/.test(i.n)));
   for (const i of p.items) if (i.fx) { const f=FIXED.find(q=>q.n===i.n&&q.y===-6); if (f) { i.y=f.y; i.h=f.h; i.c=f.c; delete i.mirror; if(f.float) i.float=1; if(f.mirrorEnd) i.mirrorEnd=1; } }
   swapItems(p,[['아이방 붙박이장',447,258,90],['벙커 침대 + 책상',709,214,270],['디지털 피아노',498,449,180],['이동식 카트',613,116,0],['학생 의자',675,170,90]],(p.base||p.id)==='tidy'?KID1_CLEAN:KID1_NOW);
+  if ((p.v||1)<5) { const tidy=(p.base||p.id)==='tidy', pen=swapItems(p,[['ㄷ자 조리대',904,451.5,0]],FIXED.filter(i=>i.penin));
+    for (const i of p.items) if (i.fx) { const f=FIXED.find(q=>q.n===i.n&&(q.k==='counter'||q.k==='upper')); if (f) for (const q of ['c','top','hood','rail']) if (f[q]) i[q]=f[q]; }
+    swapItems(p,[['세탁·건조 타워 (추정)',1418,263,0]],tidy?UTIL_CLEAN:UTIL_NOW); if (pen) p.items.push(...rescaled(tidy?KITCHEN_PROPS.slice(1):KITCHEN_PROPS,p)); swapItems(p,[['모니터',880,514,0]],PENIN_PROPS); }
   for (const i of p.items) if (i.n==='거울'&&Math.hypot(i.x/k-776,i.z/k-1176)<6) i.x=784*k;
   p.v=VER; return p;
 }
@@ -69,11 +72,11 @@ const SOFT=['plant','tree']; // 잎·가지는 살짝 겹쳐도 되므로 줄기
 const yR = i => [(i.y||0),(i.y||0)+i.h];
 function check(items) {
   const out=[], c=new Map(items.map(i=>[i,corners(SOFT.includes(i.k)?{...i,w:i.w*.45,d:i.d*.45}:i)]));
-  items.forEach((i,n)=>{ if (isFlat(i)||i.k==='walllamp') return;
+  items.forEach((i,n)=>{ if (isFlat(i)||['walllamp','apron'].includes(i.k)) return;
     if (!i.fx && (i.y||0)<200 && wallRects.some(r=>overlap(c.get(i),rectC(r),.035))) out.push({a:i,t:'벽과 겹침'});
     if ((i.y||0)<200) for (const z of doorZones) if (overlap(c.get(i),rectC(z),.04)) { out.push({a:i,t:'문 여닫는 자리에 걸림'}); break; }
     if (yR(i)[1]>house.height*100+1) out.push({a:i,t:`천장(${Math.round(house.height*100)}cm)보다 높음`});
-    for (const j of items.slice(n+1)) { if (isFlat(j)||j.k==='walllamp'||(i.fx&&j.fx)) continue; const [a0,a1]=yR(i),[b0,b1]=yR(j); if (Math.min(a1,b1)-Math.max(a0,b0)<2) continue;
+    for (const j of items.slice(n+1)) { if (isFlat(j)||['walllamp','apron'].includes(j.k)||(i.fx&&j.fx)) continue; const [a0,a1]=yR(i),[b0,b1]=yR(j); if (Math.min(a1,b1)-Math.max(a0,b0)<2) continue;
       if ((SEAT.includes(i.k)&&TABLE.includes(j.k))||(SEAT.includes(j.k)&&TABLE.includes(i.k))) continue; // 의자는 책상 밑에 들어갈 수 있음
       if (overlap(c.get(i),c.get(j))) out.push({a:i,b:j,t:`'${j.n}'와(과) 겹침`}); }
   });
@@ -119,7 +122,7 @@ function buildHouse() {
   const bx=(g,m,x0,x1,y0,y1,z0,z1,sh=true)=>{ const o=new T.Mesh(UB,m); o.scale.set(x1-x0,y1-y0,z1-z0); o.position.set((x0+x1)/2,(y0+y1)/2,(z0+z1)/2); o.castShadow=o.receiveShadow=sh; g.add(o); return o; };
   // 바닥
   const floors={wood:FLOORS[house.floor]||FLOORS.oak,tile:FLOORS.marble}; const fm={};
-  for (const k of ['wood','tile','dark','deck','mat']) { const f=k==='mat'?(house.floor==='oak'?FLOORS.mat:floors.wood):k==='deck'?FLOORS.deck:k==='dark'?{m:.6,draw:(x,q)=>{x.fillStyle='#a3a7aa';x.fillRect(0,0,q,q);x.strokeStyle='#8a8f92';x.lineWidth=4;x.strokeRect(0,0,q,q);x.strokeRect(0,0,q/2,q/2);x.strokeRect(q/2,q/2,q/2,q/2)}}:floors[k]; f.tex||=canvasTex(1024,f.draw); fm[k]=new T.MeshStandardMaterial({map:f.tex,roughness:k==='wood'?.55:.4}); fm[k].userData.m=f.m; }
+  for (const k of ['wood','tile','dark','deck','deckd','mat']) { const f=k==='mat'?(house.floor==='oak'?FLOORS.mat:floors.wood):k==='deck'||k==='deckd'?FLOORS[k]:k==='dark'?{m:.6,draw:(x,q)=>{x.fillStyle='#a3a7aa';x.fillRect(0,0,q,q);x.strokeStyle='#8a8f92';x.lineWidth=4;x.strokeRect(0,0,q,q);x.strokeRect(0,0,q/2,q/2);x.strokeRect(q/2,q/2,q/2,q/2)}}:floors[k]; f.tex||=canvasTex(1024,f.draw); fm[k]=new T.MeshStandardMaterial({map:f.tex,roughness:k==='wood'?.55:.4}); fm[k].userData.m=f.m; }
   let X0=1e9,X1=-1e9,Z0=1e9,Z1=-1e9;
   for (const r of HOUSE.rooms) for (const [a,b,c,d] of r.rects) { const w=(c-a)*s,h=(d-b)*s, g=new T.PlaneGeometry(w,h), m=fm[r.floor], uv=g.attributes.uv, ps=g.attributes.position; for(let i=0;i<uv.count;i++) uv.setXY(i,(ps.getX(i)+(a+c)/2*s)/m.userData.m,(ps.getY(i)-(b+d)/2*s)/m.userData.m);
     const o=new T.Mesh(g,m); o.rotation.x=-Math.PI/2; o.position.set((a+c)/2*s,-(r.drop||0),(b+d)/2*s); o.receiveShadow=true; houseG.add(o); X0=Math.min(X0,a*s);X1=Math.max(X1,c*s);Z0=Math.min(Z0,b*s);Z1=Math.max(Z1,d*s); }
@@ -167,6 +170,14 @@ function buildHouse() {
   { const a=500*s,b=1225*s,c=850*s,d=1150*s, m=mat('#f3efe7',{roughness:.9}); for(const[i,t,y]of[[0,.1,.05],[.1,.05,.08]]){ bx(ceilG,m,a+i,b-i,H-y,H,c+i,c+i+t,false);bx(ceilG,m,a+i,b-i,H-y,H,d-i-t,d-i,false);bx(ceilG,m,a+i,a+i+t,H-y,H,c+i,d-i,false);bx(ceilG,m,b-i-t,b-i,H-y,H,c+i,d-i,false);}
     const L=mat('#ffffff',{emissive:'#fff4e2',emissiveIntensity:.7}); for(const x of[930,1000,1070]) bx(ceilG,L,x*s-.28,x*s+.28,H-.1,H-.005,1000*s-.28,1000*s+.28,false); bx(ceilG,L,640*s-.35,640*s+.35,H-.1,H-.005,1000*s-.35,1000*s+.35,false); }
   { const m=mat('#f4f4f2'),v=mat('#c9ccce'); for(const [x,z] of [[1090,1140],[1440,1055]]){ bx(ceilG,m,x*s-.6,x*s+.6,H-.035,H,z*s-.23,z*s+.23,false); bx(ceilG,v,x*s-.52,x*s+.52,H-.04,H-.034,z*s+.1,z*s+.15,false); } }
+  { // 주방 매입등, 다용도실 천장등·환기장치·배관
+    const L=mat('#ffffff',{emissive:'#ffffff',emissiveIntensity:.8}),f=mat('#e9e9e6'),w=mat('#f6f6f4'),g=mat('#c3c9cd',{roughness:.6});
+    for(const [x,z,a,b] of [[880,335,.16,.6],[1000,285,.6,.16]]){ bx(ceilG,f,x*s-a-.03,x*s+a+.03,H-.012,H,z*s-b-.03,z*s+b+.03,false); bx(ceilG,L,x*s-a,x*s+a,H-.016,H-.01,z*s-b,z*s+b,false); }
+    const cyl=(m,r,l,x,y,z,ax)=>{ const o=new T.Mesh(new T.CylinderGeometry(r,r,l,20),m); o.position.set(x,y,z); if(ax==='x')o.rotation.z=Math.PI/2; if(ax==='z')o.rotation.x=Math.PI/2; ceilG.add(o); };
+    cyl(L,.15,.05,1245*s,H-.025,300*s); const X=1335*s,Z=285*s,z0=214*s,z1=398*s,x0=1184*s,x1=1463*s;
+    const u=new T.Mesh(new T.RoundedBoxGeometry(.56,.32,.52,3,.07),w); u.position.set(X,H-.22,Z); ceilG.add(u); cyl(w,.19,.02,X,H-.385,Z); for(const a of[-1,1])for(const b of[-1,1]) cyl(w,.008,.2,X+a*.29,H-.1,Z+b*.2);
+    for(const a of[-.15,.15]){ for(let q=Z-.26;q>z0;q-=.03) cyl(g,.082+(Math.round(q*100)%2)*.006,.022,X+a,H-.2,q,'z'); for(let q=Z+.26;q<Z+.5;q+=.03) cyl(g,.082,.022,X+a,H-.2,q,'z'); bx(ceilG,w,X+a-.1,X+a+.1,H-.25,H-.15,Z+.5,z1,false); }
+    cyl(w,.07,1319*s-x0,(1319*s+x0)/2,H-.09,z0+.08,'x'); cyl(w,.07,H,1319*s,H/2,z0+.07); cyl(w,.02,z1-z0,x1-.03,2.02,(z0+z1)/2,'z'); cyl(w,.022,x1-x0-.3,(x1+x0+.3)/2,2.08,z1-.03,'x'); for(const a of[.05,.13]) cyl(w,.022,.75,x1-a,1.7,z1-.03); }
   houseG.add(ceilG);
   for (const [x,z,p] of [[985,665,9],[1000,1000,10],[620,1000,8],[590,280,8],[240,1000,8],[1490,900,8],[430,740,4],[1560,520,4]]) { const l=new T.PointLight('#ffe8cd',p*.8,8,1.8); l.position.set(x*s,H-.35,z*s); lamps.add(l); }
   sun.position.set(box.cx+5,13,box.cz+9); sun.target.position.set(box.cx,0,box.cz); const c=sun.shadow.camera,q=Math.max(X1-X0,Z1-Z0)*.62; c.left=c.bottom=-q; c.right=c.top=q; c.near=1; c.far=40; c.updateProjectionMatrix();
@@ -275,7 +286,7 @@ function findSpot(it,items,room,x,z,far=3.8){ const hit=()=>check([it,...items])
 function doSwap(id){ const a=plan().items.find(i=>i.id===swapping), b=plan().items.find(i=>i.id===id); swapping=null; $('#hint').textContent=HINT[view]; if(!a||!b||a===b) return toast('자리 바꾸기를 취소했습니다'); if(b.lock) return toast('고정된 가구와는 바꿀 수 없습니다'); pushUndo();
   const back=i=>[i.x-Math.sin(i.r*RAD)*i.d/200,i.z-Math.cos(i.r*RAD)*i.d/200,i.r], A=back(a),B=back(b), put=(i,[x,z,r])=>{ i.r=r; i.x=x+Math.sin(r*RAD)*i.d/200; i.z=z+Math.cos(r*RAD)*i.d/200; }; put(a,B); put(b,A); commit(); toast(`${a.n}와(과) ${b.n}의 자리를 바꿨습니다`); }
 const zone=()=>ZONES.find(z=>z.id===zoneId);
-function focusZone(){ const r=zoneRect(zone(),S()), x=(r.x0+r.x1)/2,z=(r.z0+r.z1)/2,w=r.x1-r.x0+.9,h=r.z1-r.z0+.9; if(view==='walk') setView('2d'); ortho.position.set(x,20,z); pan2.target.set(x,0,z); ortho.zoom=Math.min((ortho.right-ortho.left)/w,(ortho.top-ortho.bottom)/h); ortho.updateProjectionMatrix(); pan2.update(); const a=persp.aspect, D=Math.max(h*1.25,w/a)*1.35+1.4; orb.target.set(x,.3,z); persp.position.set(x,D*.86,z+D*.55); orb.update(); draw(); }
+function focusZone(){ const r=zoneRect(zone(),S()), x=(r.x0+r.x1)/2,z=(r.z0+r.z1)/2,w=r.x1-r.x0+.9,h=r.z1-r.z0+.9; if(view==='walk') setView('2d'); ortho.position.set(x,20,z); pan2.target.set(x,0,z); ortho.zoom=Math.min((ortho.right-ortho.left)/w,(ortho.top-ortho.bottom)/h); ortho.updateProjectionMatrix(); pan2.update(); const a=persp.aspect, D=Math.max(h*1.25,w/a)*1.35+1.4; orb.target.set(x,.3,z); const low=h<3.2; persp.position.set(x,D*(low?1.05:.86),z+D*(low?.16:.55)); /* 좁은 방은 벽에 가리지 않게 위에서 봄 */ orb.update(); draw(); }
 function mini(list){ const z=zone(), s=S(), r=zoneRect(z,s), sh=c=>/^#[0-9a-f]{6}$/i.test(c)?c:'#ccc'; const its=[...plan().items.filter(i=>inZone(z,i,s)&&!list.some(q=>q.id===i.id)&&(i.y||0)<120),...list].sort((a,b)=>(a.y||0)+a.h-(b.y||0)-b.h);
   const op=wallsM.flatMap(w=>w.ops.map(o=>w.hz?[o.a,w.fixed,o.b,w.fixed,o.t]:[w.fixed,o.a,w.fixed,o.b,o.t])).filter(l=>l[0]>r.x0-.3&&l[2]<r.x1+.3&&l[1]>r.z0-.3&&l[3]<r.z1+.3);
   return `<svg viewBox="${r.x0-.15} ${r.z0-.15} ${r.x1-r.x0+.3} ${r.z1-r.z0+.3}"><rect x="${r.x0}" y="${r.z0}" width="${r.x1-r.x0}" height="${r.z1-r.z0}" fill="#fff" stroke="#2a2f33" stroke-width=".07"/>${op.map(l=>`<line x1="${l[0]}" y1="${l[1]}" x2="${l[2]}" y2="${l[3]}" stroke="${l[4]==='win'||l[4]==='slide'?'#7fb0c4':'#e5b97c'}" stroke-width=".13"/>`).join('')}${its.map(i=>`<g transform="translate(${i.x} ${i.z}) rotate(${-i.r})"><rect x="${-i.w/200}" y="${-i.d/200}" width="${i.w/100}" height="${i.d/100}" rx=".04" fill="${sh(i.c)}" stroke="#59626a" stroke-width=".025"/>${/bed|loft|bunk/.test(i.k)?`<rect x="${-i.w/250}" y="${-i.d/200+.12}" width="${i.w/125}" height=".32" rx=".06" fill="#fff"/>`:''}</g>`).join('')}</svg>`; }
@@ -302,7 +313,7 @@ function renderSide(force){ $$('[data-tab]').forEach(b=>b.setAttribute('aria-pre
     P.innerHTML=`<h2>새로 넣은 가구 ${nw.length}개</h2>${nw.map(row).join('')||'<p class="note">아직 없습니다.</p>'}${nw.length?`<p class="note">예상 비용 ${sum.toLocaleString()}원 (가구마다 가격을 적으면 더해집니다)</p><button id="copy-list">구매 목록 복사</button>`:''}<h3>기존 가구 ${its.length-nw.length}개</h3>${its.filter(i=>!i.add).map(row).join('')}`; }
   else if(tab==='check'){ sideKey='check:'; P.innerHTML=`<h2>${issues.length?`확인할 곳 ${issues.length}건`:'겹치거나 걸리는 곳이 없습니다'}</h2>${issues.map(q=>`<button class="item txt" data-sel="${q.a.id}"><span>${esc(q.a.n)}<small class="bad">${esc(q.t)}</small></span></button>`).join('')}<h3>검사 항목</h3><p class="note">가구끼리·벽과의 겹침, 문이 열리는 자리, 천장 높이를 자동으로 봅니다. 의자가 책상 밑에 들어가는 것은 겹침으로 세지 않습니다.</p><p class="note">가구를 선택하면 사방 여유 거리(cm)가 표시되고, 지나다니기 좁은 60cm 미만은 빨간색입니다.</p>`; }
   else { sideKey='set'; const clr=Math.round((S()*834-.13-.6)*100); P.innerHTML=`<h2>실측 보정</h2><p class="note">도면에 치수가 없어 문과 욕조 크기로 추정했습니다. 거실 붙박이장 문에서 TV 벽까지 줄자로 재서 넣으면 집 전체가 맞춰집니다.</p>${num('cal','붙박이장 문 ~ TV 벽 (cm)',clr,'min="450" max="950"')}<div class="row"><button id="cal-go" class="main">집 크기 맞추기</button></div>${num('ceil','천장 높이 (cm)',Math.round(house.height*100),'min="200" max="320"')}
-    <h3>마감</h3><label>바닥<select id="floor">${Object.entries(FLOORS).filter(([k])=>k!=='deck'&&k!=='mat').map(([k,f])=>`<option value="${k}" ${k===house.floor?'selected':''}>${f.name}</option>`).join('')}</select></label><div class="grid3" style="grid-template-columns:1fr 1fr"><label>벽 색<input id="wallc" type="color" value="${house.wall}"></label><label>TV 벽 색<input id="accc" type="color" value="${house.accent}"></label></div>
+    <h3>마감</h3><label>바닥<select id="floor">${Object.entries(FLOORS).filter(([k])=>!['deck','deckd','mat'].includes(k)).map(([k,f])=>`<option value="${k}" ${k===house.floor?'selected':''}>${f.name}</option>`).join('')}</select></label><div class="grid3" style="grid-template-columns:1fr 1fr"><label>벽 색<input id="wallc" type="color" value="${house.wall}"></label><label>TV 벽 색<input id="accc" type="color" value="${house.accent}"></label></div>
     <h3>화면</h3><label>3D 벽 표시<select id="walls">${[['auto','앞쪽 벽 자동 숨김'],['full','모두 표시'],['low','바닥 선만']].map(([k,n])=>`<option value="${k}" ${opts.walls===k?'selected':''}>${n}</option>`).join('')}</select></label><label>걸어보기 눈높이<select id="eye">${[[1.6,'어른 (160cm)'],[1.25,'초등학생 (125cm)'],[1,'유아 (100cm)']].map(([k,n])=>`<option value="${k}" ${+opts.eye===k?'selected':''}>${n}</option>`).join('')}</select></label>
     <label class="chk"><input id="night" type="checkbox" ${opts.night?'checked':''}>저녁 조명</label><label class="chk"><input id="snap" type="checkbox" ${opts.snap?'checked':''}>벽·가구에 자석처럼 붙이기</label><label class="chk"><input id="names" type="checkbox" ${opts.names?'checked':''}>이름 표시</label><div class="row"><button id="home">화면 처음 위치</button><button id="shot">화면 저장</button></div>
     <h3>백업</h3><div class="row"><button id="exp">파일로 저장</button><button id="imp">파일 불러오기</button></div><input id="impf" type="file" accept=".json,application/json" hidden><p class="note" id="syncnote">${syncText}</p>`; }

@@ -5,7 +5,8 @@ const ZONES = [
   { id:'main',  name:'안방', r:[1262,690,1715,1102], t:[.075,.105,.105,.085], hug:[1,1,1,1], clear:[[1476,690,1572,775]], start:[1290,750] },
   { id:'kid1',  name:'아이방 1 (벙커침대)', r:[402,82,785,482], t:[.105,.105,.085,.065], hug:[1,1,1,1], start:[720,440] },
   { id:'kid2',  name:'아이방 2 (현관 옆)', r:[57,815,428,1188], t:[.105,.065,.065,.105], hug:[1,1,1,1], start:[360,850] },
-  { id:'dining', name:'주방·식탁', r:[785,203,1262,815], manual:1 },
+  { id:'dining', name:'주방·식탁', r:[785,203,1262,815], not:[1160,203,1262,405], manual:1 },
+  { id:'utilz', name:'다용도실', r:[1160,203,1470,405], manual:1 },
   { id:'dressz', name:'드레스룸·옷방', r:[1470,203,1798,692], manual:1 },
   { id:'balcz', name:'발코니', r:[1262,1102,1590,1232], manual:1 },
   { id:'hallz', name:'현관·복도', r:[57,482,785,815], manual:1 },
@@ -14,7 +15,7 @@ const WALLKIND = ['bed','bedlow','bunk','loft','desk','deskhutch','shelf','lowca
 const SEATKIND = ['pbench','chair','task','kchair','achair','high','ottoman'], DESKKIND = ['loft','desk','dresserdesk','deskhutch','ktable','table','otable','vanity'];
 const LOOSE = ['bookpile','backpack','mattress','beddings','rattan','toybin','toybox','stepstool']; // 쉽게 치울 수 있어 붙박이장 앞에 놓아도 되는 것
 const zoneRect = (z,s) => ({ x0:z.r[0]*s+(z.t?.[0]||0), z0:z.r[1]*s+(z.t?.[1]||0), x1:z.r[2]*s-(z.t?.[2]||0), z1:z.r[3]*s-(z.t?.[3]||0) });
-const inZone = (z,i,s) => i.x>z.r[0]*s&&i.x<z.r[2]*s&&i.z>z.r[1]*s&&i.z<z.r[3]*s;
+const inZone = (z,i,s) => i.x>z.r[0]*s&&i.x<z.r[2]*s&&i.z>z.r[1]*s&&i.z<z.r[3]*s&&!(z.not&&inZone({r:z.not},i,s));
 const boxOf = i => { const q=Math.round(i.r/90)%2, w=(q?i.d:i.w)/200, d=(q?i.w:i.d)/200; return {x0:i.x-w,x1:i.x+w,z0:i.z-d,z1:i.z+d,y0:i.y||0,y1:(i.y||0)+i.h}; };
 const boxHit = (a,b,e=.02) => Math.min(a.x1,b.x1)-Math.max(a.x0,b.x0)>e && Math.min(a.z1,b.z1)-Math.max(a.z0,b.z0)>e;
 
