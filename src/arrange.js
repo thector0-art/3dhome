@@ -9,7 +9,7 @@ const ZONES = [
   { id:'utilz', name:'다용도실', r:[1160,203,1470,405], manual:1 },
   { id:'dressz', name:'드레스룸·옷방', r:[1470,203,1798,692], manual:1 },
   { id:'balcz', name:'발코니', r:[1262,1102,1590,1232], manual:1 },
-  { id:'hallz', name:'현관·복도', r:[57,482,785,815], not:[295,482,562,668], manual:1 },
+  { id:'hallz', name:'현관·복도', r:[57,482,785,815], not:[295,482,562,668], mid:[480,742], manual:1 },
   { id:'bathz', name:'욕실 (현관 쪽)', r:[295,482,562,668], manual:1 },
 ];
 const WALLKIND = ['bed','bedlow','bunk','loft','desk','deskhutch','shelf','lowcab','drawers','closet','piano','purifier','plant','toykit','frontshelf','night','vanity','hanger','homebar','fridge','kimchi','tower','washer','styler','aircon','robot','cart','basket','doll','tree','floorlamp','foldtable','bookpile','dresserdesk','mattress','beddings','roundboard','sidetable','rattan','shoerack'];

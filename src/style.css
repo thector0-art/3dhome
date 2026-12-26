@@ -53,6 +53,8 @@ progress{width:100%;accent-color:var(--acc)}.nudge{display:grid;grid-template-co
 label{display:block;font-size:13px;color:var(--sub)}label input,label select{margin-top:3px;color:var(--ink);font-size:15px}
 label.chk{display:flex;gap:8px;align-items:center;margin:10px 0;color:var(--ink);font-size:15px}label.chk input{margin:0}
 #insp label,#panel label{margin-top:8px}
+.hrow{display:flex;gap:6px;align-items:center;border-bottom:1px solid var(--line)}.hrow .item{flex:1;border:0}.hrow>[data-back]{flex:none;min-height:36px;font-size:13px;padding:0 9px}h4{margin:14px 0 2px;font-size:13px;font-weight:600;color:var(--sub)}
+#tray{display:flex;gap:8px;padding:6px 12px;border-top:1px solid var(--line);background:#fff}#tray[hidden]{display:none}#tray select{flex:0 0 112px;width:112px}#tray .chips{display:flex;gap:6px;overflow-x:auto;flex:1;min-width:0}#tray .chips button{flex:none;white-space:nowrap}
 .warn{color:var(--bad);font-size:14px;margin:8px 0}
 #pop{position:fixed;z-index:9;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px #0002;padding:16px;width:300px;left:90px;top:60px}
 #toast{position:fixed;z-index:10;left:50%;bottom:76px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:9px 16px;border-radius:9px;max-width:90vw}
@@ -64,6 +66,7 @@ label.chk{display:flex;gap:8px;align-items:center;margin:10px 0;color:var(--ink)
  #side.open{display:flex}#side-close{display:block}main{position:relative;flex-direction:column}
  #insp{width:auto;max-height:46%;background:#fff;border:0;border-top:1px solid var(--line);padding:10px 14px}
  #insp:not(.more) .more-only{display:none}
+ main:has(#insp:not([hidden])) #hint{display:none}
  #mob{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0)}#mob button{border:0;border-radius:0;min-height:50px}
  button,select,input{min-height:42px;font-size:16px}#pop{left:12px;right:12px;width:auto}
 }
