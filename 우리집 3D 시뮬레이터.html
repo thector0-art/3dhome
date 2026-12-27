@@ -4601,7 +4601,7 @@ const CATALOG = {
     ['tower','세탁·건조 타워',70,83,189,'#e9eaea'],['washer','세탁기',69,80,99,'#eceded'],['purifier','공기청정기',38,38,100,'#f0f0ee'],['styler','의류관리기',45,60,186,'#5b5148'],['aircon','스탠드 에어컨',40,35,190,'#f1f1ef'],['robot','로봇청소기 스테이션',42,48,48,'#f1f1ef'],
   ],
   '조명·소품': [
-    ['walllamp','벽등 (2구)',150,60,110,'#1d1e20',{y:115}],['tlamp','테이블 램프',26,26,42,'#f7f3ea',{y:75}],['pendant','펜던트 조명',50,50,30,'#f7f7f5',{y:150}],['fan','실링팬',130,130,30,'#f4f4f2',{y:208}],['frame','액자',90,4,60,'#33241d',{y:140}],['floorlamp','장스탠드',40,40,160,'#2b2b2b'],['plant','큰 화분',60,60,160,'#4d7a4c'],['plant','작은 화분',35,35,60,'#5d8a58'],['tree','크리스마스 트리',65,65,140,'#2f5a3a'],
+    ['walllamp','벽등 (2구)',150,60,110,'#1d1e20',{y:115}],['tlamp','테이블 램프',26,26,42,'#f7f3ea',{y:75}],['pendant','펜던트 조명',50,50,30,'#f7f7f5',{y:150}],['fan','실링팬',130,130,30,'#f4f4f2',{y:208}],['frame','액자',90,4,60,'#33241d',{y:140}],['floorlamp','장스탠드',40,40,160,'#2b2b2b'],['uplight','상향등 스탠드',24,24,178,'#26282b'],['plant','큰 화분',60,60,160,'#4d7a4c'],['plant','작은 화분',35,35,60,'#5d8a58'],['tree','크리스마스 트리',65,65,140,'#2f5a3a'],
   ],
   '벽·기타': [
     ['part','가벽',200,10,240,'#f3f1ec'],['part','낮은 파티션',150,8,120,'#e6dfd2'],['curtain','커튼 칸막이',200,8,225,'#e9e4da'],['box','직접 입력 (상자)',100,50,80,'#c9d2d6'],
@@ -4755,7 +4755,9 @@ const MAIN_REAL = [
 const WARD_REAL = [ F('wardrobe','옷방 시스템 행거',1757,495,270,232,52,215,'#3b3431',FIX), F('clothrack','천 수납함 선반',1727,657,180,106,42,205,'#54585d'), F('coats','옷방 걸어둔 코트',1692,371,0,42,18,120,'#cdb596',{y:62,pal:2}) ];
 const SAFE_REAL = [ F('locker','철제 캐비닛',1500,270,90,80,40,180,'#f4f3ee',{gym:1}), F('plate','요철 깔판',1573,218,0,60,5,90,'#b9b5ae'), F('dumbbell','덤벨·바벨',1608,238,0,75,30,22,'#1d1e20') ];
 // 2026-12-27 안방: 책상을 거실로 옮기고 패브릭 침대를 문 쪽 벽에 붙인 배치
-const MAIN_NOW = [
+// 책장 사이에 새로 둘 조명 (아직 사지 않은 물건)
+const MAIN_LAMP = [ F('uplight','상향등 스탠드 (토가르프)',1689,864,270,24,24,178,'#26282b',{add:1,p:22000,m:'https://www.ikea.com/kr/ko/p/tagarp-floor-uplighter-reading-lamp-black-white-00486394/'}) ];
+const MAIN_NOW = [ ...MAIN_LAMP,
   F('bed','퀸 침대 (월넛)',1586,1005,270,155,210,95,'#7a5645'), F('bed','패브릭 침대 (가드)',1338,975,0,120,210,75,'#4c514e',{guard:1,bare:1,duvet:'#3a4260',sheet:'#c9dbe6'}),
   F('shelf','월넛 낮은 책장',1637,898,180,120,30,120,'#6d4c3d',{cols:2,rows:3,fill:1}), F('shelf','월넛 책장',1687,754,270,96,30,190,'#6d4c3d',{cols:2,rows:5,fill:1}), F('lowcab','수납 박스 3개',1688,754,270,94,28,32,'#cfc0a2',{y:190}),
   F('bookrow','책 더미',1688,829,270,34,26,48,'#e8e4da',{pile:1}), F('curtain','드레스룸 커튼',1595,690,0,80,12,232,'#f4f5f5'), F('purifier','안방 공기청정기',1412,716,0,36,34,75,'#f0f0ee'), F('frame','기대 둔 액자',1330,851,180,60,4,72,'#3a2a22'),
@@ -5131,6 +5133,9 @@ function buildModel(it) {
     robot(){ R(w,h,d*.6,0,0,-d*.2,c,.03); C(.17,.09,0,0,d*.2,'#e2e3e2'); },
     waterp(){ R(w,h,d*.6,0,0,-d*.2,c,.02); B(w,.03,d,0,0,0,c); B(.05,.06,.06,0,h*.6,d*.12,black()); },
     pendant(){ const m=mat(c,{roughness:.4,side:T.DoubleSide,emissive:'#fff1d6',emissiveIntensity:.35}); C(w/2,.05,0,h*.35,0,m,w*.24); const gm=mat('#ffe9c4',{roughness:.4,side:T.DoubleSide,emissive:'#ffbf73',emissiveIntensity:.55}); C(w*.26,.05,0,h*.12,0,gm,w*.2); C(w*.18,.05,0,0,0,gm,w*.12); C(w*.17,.05,0,h*.75,0,m,w*.27); const top=(window.__ceil||2.4)-(it.y||0)/100; if(top>h) C(.004,top-h,0,h,0,'#999'); },
+    uplight(){ // 천장을 비추는 스탠드 + 각도 조절 독서등
+      const sh=mat('#fbfaf5',{emissive:'#fff3dc',emissiveIntensity:.6,side:T.DoubleSide}); C(w*.4375,.022,0,0,0,c); C(.011,h-.13,0,.02,0,c); C(.03,.05,0,h-.17,0,c); add(new T.CylinderGeometry(w/2,.045,.13,30,1,true),sh,0,h-.065,0); C(.045,.006,0,h-.13,0,sh);
+      C(.018,.04,0,h*.7,0,c); const a=C(.006,.09,0,0,0,c); a.rotation.x=.9; a.position.set(0,h*.7+.045,.035); const s=C(.035,.075,0,0,0,sh,.02); s.rotation.x=.45; s.position.set(0,h*.7+.035,.07); },
     floorlamp(){ C(w*.35,.02,0,0,0,c); C(.012,h-.2,0,.02,0,c); C(w/2,.25,0,h-.27,0,mat('#fbf6ea',{emissive:'#ffe3ae',emissiveIntensity:.5,side:T.DoubleSide}),w*.32); },
     plant(){ const ph=Math.min(.35,h*.3); C(w*.24,ph,0,0,0,'#d8d2c6',w*.3); C(.015,h*.5,0,ph,0,'#6b5640'); for(let i=0;i<16;i++){ const a=i*2.4,r=w*.32*Math.sqrt((i%8+1)/8),y=ph+(h-ph)*(.35+.6*((i*5)%16)/16); S(w*.16,Math.cos(a)*r,y-w*.1,Math.sin(a)*r,i%2?c:shade(c,.82),.6);} },
     tree(){ C(.03,.2,0,0,0,'#6b4a30'); for(let i=0;i<4;i++){ const r=w/2*(1-i*.21); add(new T.ConeGeometry(r,h*.36,18),mat(c),0,h*(.28+i*.19),0);} for(let i=0;i<22;i++){ const t=i/22,a=i*2.4,r=w/2*(1-t)*.9+.02; S(.018,Math.cos(a)*r,h*(.16+t*.76),Math.sin(a)*r,mat(i%3?'#ffd98a':'#d23b3b',{emissive:i%3?'#ffc04d':'#600',emissiveIntensity:.8})); } },
@@ -5299,7 +5304,7 @@ const ZONES = [
   { id:'hallz', name:'현관·복도', r:[57,482,785,815], not:[[295,482,562,668],[57,482,290,551]], mid:[480,742], manual:1 },
   { id:'bathz', name:'욕실 (현관 쪽)', r:[295,482,562,668], manual:1 },
 ];
-const WALLKIND = ['bed','bedlow','bunk','loft','desk','deskhutch','shelf','lowcab','drawers','closet','piano','purifier','plant','toykit','frontshelf','night','vanity','hanger','homebar','fridge','kimchi','tower','washer','styler','aircon','robot','cart','basket','doll','tree','floorlamp','foldtable','bookpile','dresserdesk','mattress','beddings','roundboard','sidetable','rattan','shoerack','bookrow','locker','suitcase','clothrack','wardrobe'];
+const WALLKIND = ['bed','bedlow','bunk','loft','desk','deskhutch','shelf','lowcab','drawers','closet','piano','purifier','plant','toykit','frontshelf','night','vanity','hanger','homebar','fridge','kimchi','tower','washer','styler','aircon','robot','cart','basket','doll','tree','floorlamp','uplight','foldtable','bookpile','dresserdesk','mattress','beddings','roundboard','sidetable','rattan','shoerack','bookrow','locker','suitcase','clothrack','wardrobe'];
 const SEATKIND = ['pbench','chair','task','kchair','achair','high','ottoman'], DESKKIND = ['loft','desk','dresserdesk','deskhutch','ktable','table','otable','vanity'];
 const LOOSE = ['bookpile','backpack','mattress','beddings','rattan','toybin','toybox','stepstool']; // 쉽게 치울 수 있어 붙박이장 앞에 놓아도 되는 것
 const zoneRect = (z,s) => ({ x0:z.r[0]*s+(z.t?.[0]||0), z0:z.r[1]*s+(z.t?.[1]||0), x1:z.r[2]*s-(z.t?.[2]||0), z1:z.r[3]*s-(z.t?.[3]||0) });
@@ -5376,12 +5381,12 @@ const clone = o => JSON.parse(JSON.stringify(o));
 const isLocalFile = location.protocol === 'file:' || location.hostname === 'localhost';
 const defaultHouse = () => ({ scale:HOUSE.scale, height:HOUSE.height, floor:'oak', wall:'#f7f5f1', accent:'#b9ac98', updated:0 });
 // 내부 저장 단위: 위치 m, 크기 cm
-const fromPreset = p => ({ id:p.id, name:p.name, scale:HOUSE.scale, v:9, updated:0, items:p.items.map(i=>({...i,id:uid(),x:i.x*HOUSE.scale,z:i.z*HOUSE.scale})) });
+const fromPreset = p => ({ id:p.id, name:p.name, scale:HOUSE.scale, v:10, updated:0, items:p.items.map(i=>({...i,id:uid(),x:i.x*HOUSE.scale,z:i.z*HOUSE.scale})) });
 let house = defaultHouse(), plans = PRESETS.map(fromPreset), curId = 'now', opts = { snap:true, walls:'auto', night:false, names:true, eye:1.6 };
 try { const s = JSON.parse(localStorage.getItem(KEY)); if (s?.plans?.length) { house = {...house,...s.house}; plans = s.plans; curId = s.cur; opts = {...opts,...s.opts}; } } catch {}
 const plan = () => plans.find(p=>p.id===curId) || plans[0];
 /* 저장된 배치안에 남은 옛 '추정' 안방 가구를 사진 기준 가구로 바꿈. 사용자가 옮긴 경우는 그대로 둠 */
-const VER = 9;
+const VER = 10;
 const swapItems=(p,olds,add)=>{ const k=p.scale||HOUSE.scale, hit=olds.map(([n,x,z,r])=>p.items.find(i=>i.n===n&&i.r===r&&Math.hypot(i.x/k-x,i.z/k-z)<14)); if(hit.some(i=>!i)) return false;
   const q=fromPreset({items:add}).items; q.forEach(i=>{ i.x*=k/HOUSE.scale; i.z*=k/HOUSE.scale; if(i.fx) i.w=Math.round(i.w*k/HOUSE.scale*10)/10; }); p.items=[...p.items.filter(i=>!hit.includes(i)),...q]; if(p.updated) p.updated=Date.now(); return true; };
 const rescaled=(add,p)=>{ const t={scale:p.scale,items:[]}; swapItems(t,[],add); return t.items; };
@@ -5406,6 +5411,7 @@ function migrate(p) {
   if ((p.v||1)<9) { for (const i of [...p.items,...(p.hid||[])]) { if(i.k==='oventower'){ i.n='유리문 수납장·전자레인지'; i.toys=1; } else if(i.k==='minifridge'){ i.k='graycab'; i.n='회색 수납장 (세탁망)'; } else if(i.k==='fridge'&&i.n==='냉장고'&&i.c==='#8f9498'){ i.c='#bfc2c4'; i.deco=1; } }
     p.items.push(...rescaled(FIXK,p)); swapItems(p,[['문에 건 앞치마·빨간 가방',1212,385,180]],[APRON]); // 주방 PC는 12월 27일에 거실로 옮김
     if(['now','p-kids'].includes(p.base||p.id)){ swapItems(p,[['모니터',860,452,125],['선풍기·간식·병',940,450,180]],PENIN_NOW); if(swapItems(p,[['흰색 수납 책상',904,517,0],['버섯 램프',940,517,0],['코너 선반',811,451,90]],DESK_NOW)) p.items.push(...rescaled(AROUND_NOW,p)); if(p.items.some(i=>i.n==='원목 식탁'&&i.r===0&&Math.hypot(i.x/k-985,i.z/k-665)<3)) p.items.push(...rescaled(TABLE_NOW,p)); } }
+  if ((p.v||1)<10&&['now','p-kids'].includes(p.base||p.id)&&[['월넛 낮은 책장',1637,898],['월넛 책장',1687,754],['책 더미',1688,829]].every(([n,x,z])=>p.items.some(i=>i.n===n&&Math.hypot(i.x/k-x,i.z/k-z)<3))) p.items.push(...rescaled(MAIN_LAMP,p)); // 안방 책장 사이 조명
   for (const i of p.items) if (i.n==='거울'&&Math.hypot(i.x/k-776,i.z/k-1176)<6) i.x=784*k;
   p.v=VER; return p;
 }
@@ -5571,9 +5577,11 @@ function buildHouse() {
   houseG.add(ceilG);
   cor=makeCorridor(s,H); houseG.add(cor.base,cor.full,cor.low); planG.add(cor.plan);
   for (const [x,z,p] of [[985,665,9],[1000,1000,10],[620,1000,8],[590,280,8],[240,1000,8],[1490,900,8],[430,740,4],[1560,520,4],[200,430,5],[-350,220,7]]) { const l=new T.PointLight('#ffe8cd',p*.8,8,1.8); l.position.set(x*s,H-.35,z*s); lamps.add(l); }
+  upL=new T.PointLight('#fff1dc',0,7,1.6); lamps.add(upL); // 상향등 스탠드 불빛
   sun.position.set(box.cx+5,13,box.cz+9); sun.target.position.set(box.cx,0,box.cz); const c=sun.shadow.camera,q=Math.max(X1-X0,Z1-Z0)*.62; c.left=c.bottom=-q; c.right=c.top=q; c.near=1; c.far=40; c.updateProjectionMatrix();
   buildLabels(); applyLight(); draw();
 }
+let upL;
 const outs={};
 function applyLight(){ const n=opts.night; if(view==='walk'&&!outs[n]){ outs[n]=makeOutside(n); outs[n].position.x=box.cx; outs[n].position.z=box.cz; scene.add(outs[n]); } for(const k in outs) outs[k].visible=view==='walk'&&k===String(n); sun.intensity=n?0.12:view==='walk'?1.1:view==='2d'?1:1.7; sun.castShadow=view!=='2d'; sun.color.set(n?'#8fa6d6':'#fff3e0'); hemi.intensity=n?.15:view==='walk'?1.3:.6; scene.environmentIntensity=n?.12:view==='walk'?.5:.42; lamps.visible=n; hemi.groundColor.set(view==='walk'?'#fbf6ee':'#d9d2c6'); scene.background.set(view==='2d'?'#ffffff':n?'#2b3038':view==='walk'?'#d5e4ec':'#eef0f1'); }
 
@@ -5584,6 +5592,7 @@ function syncItems() {
   for (const [id,g] of meshes) if(!ids.has(id)){ itemsG.remove(g); clear(g); meshes.delete(id); }
   for (const i of list) { let g=meshes.get(i.id); const q=sig(i); if(!g||g.userData.q!==q){ if(g){itemsG.remove(g);clear(g);} g=buildModel(i); g.userData={id:i.id,q}; itemsG.add(g); meshes.set(i.id,g); }
     g.position.set(i.x,(i.y||0)/100+(isFlat(i)?.002+.003*(list.indexOf(i)%4):0),i.z); g.rotation.y=i.r*RAD; g.visible=!(view==='2d'&&(i.y||0)>=120&&i.id!==sel)&&!(view==='3d'&&(i.k==='cassette'||i.k==='ceillamp')&&i.id!==sel); }
+  const u=view!=='2d'&&list.find(i=>i.k==='uplight'); if(upL){ upL.intensity=u?4.2:0; if(u) upL.position.set(u.x+Math.sin(u.r*RAD)*.35,Math.min(house.height-.45,((u.y||0)+u.h)/100+.12),u.z+Math.cos(u.r*RAD)*.35); }
   drawHelp(); draw();
 }
 const selItem=()=>plan().items.find(i=>i.id===sel);

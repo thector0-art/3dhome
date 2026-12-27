@@ -319,6 +319,9 @@ function buildModel(it) {
     robot(){ R(w,h,d*.6,0,0,-d*.2,c,.03); C(.17,.09,0,0,d*.2,'#e2e3e2'); },
     waterp(){ R(w,h,d*.6,0,0,-d*.2,c,.02); B(w,.03,d,0,0,0,c); B(.05,.06,.06,0,h*.6,d*.12,black()); },
     pendant(){ const m=mat(c,{roughness:.4,side:T.DoubleSide,emissive:'#fff1d6',emissiveIntensity:.35}); C(w/2,.05,0,h*.35,0,m,w*.24); const gm=mat('#ffe9c4',{roughness:.4,side:T.DoubleSide,emissive:'#ffbf73',emissiveIntensity:.55}); C(w*.26,.05,0,h*.12,0,gm,w*.2); C(w*.18,.05,0,0,0,gm,w*.12); C(w*.17,.05,0,h*.75,0,m,w*.27); const top=(window.__ceil||2.4)-(it.y||0)/100; if(top>h) C(.004,top-h,0,h,0,'#999'); },
+    uplight(){ // 천장을 비추는 스탠드 + 각도 조절 독서등
+      const sh=mat('#fbfaf5',{emissive:'#fff3dc',emissiveIntensity:.6,side:T.DoubleSide}); C(w*.4375,.022,0,0,0,c); C(.011,h-.13,0,.02,0,c); C(.03,.05,0,h-.17,0,c); add(new T.CylinderGeometry(w/2,.045,.13,30,1,true),sh,0,h-.065,0); C(.045,.006,0,h-.13,0,sh);
+      C(.018,.04,0,h*.7,0,c); const a=C(.006,.09,0,0,0,c); a.rotation.x=.9; a.position.set(0,h*.7+.045,.035); const s=C(.035,.075,0,0,0,sh,.02); s.rotation.x=.45; s.position.set(0,h*.7+.035,.07); },
     floorlamp(){ C(w*.35,.02,0,0,0,c); C(.012,h-.2,0,.02,0,c); C(w/2,.25,0,h-.27,0,mat('#fbf6ea',{emissive:'#ffe3ae',emissiveIntensity:.5,side:T.DoubleSide}),w*.32); },
     plant(){ const ph=Math.min(.35,h*.3); C(w*.24,ph,0,0,0,'#d8d2c6',w*.3); C(.015,h*.5,0,ph,0,'#6b5640'); for(let i=0;i<16;i++){ const a=i*2.4,r=w*.32*Math.sqrt((i%8+1)/8),y=ph+(h-ph)*(.35+.6*((i*5)%16)/16); S(w*.16,Math.cos(a)*r,y-w*.1,Math.sin(a)*r,i%2?c:shade(c,.82),.6);} },
     tree(){ C(.03,.2,0,0,0,'#6b4a30'); for(let i=0;i<4;i++){ const r=w/2*(1-i*.21); add(new T.ConeGeometry(r,h*.36,18),mat(c),0,h*(.28+i*.19),0);} for(let i=0;i<22;i++){ const t=i/22,a=i*2.4,r=w/2*(1-t)*.9+.02; S(.018,Math.cos(a)*r,h*(.16+t*.76),Math.sin(a)*r,mat(i%3?'#ffd98a':'#d23b3b',{emissive:i%3?'#ffc04d':'#600',emissiveIntensity:.8})); } },

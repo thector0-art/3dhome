@@ -8,12 +8,12 @@ const clone = o => JSON.parse(JSON.stringify(o));
 const isLocalFile = location.protocol === 'file:' || location.hostname === 'localhost';
 const defaultHouse = () => ({ scale:HOUSE.scale, height:HOUSE.height, floor:'oak', wall:'#f7f5f1', accent:'#b9ac98', updated:0 });
 // 내부 저장 단위: 위치 m, 크기 cm
-const fromPreset = p => ({ id:p.id, name:p.name, scale:HOUSE.scale, v:9, updated:0, items:p.items.map(i=>({...i,id:uid(),x:i.x*HOUSE.scale,z:i.z*HOUSE.scale})) });
+const fromPreset = p => ({ id:p.id, name:p.name, scale:HOUSE.scale, v:10, updated:0, items:p.items.map(i=>({...i,id:uid(),x:i.x*HOUSE.scale,z:i.z*HOUSE.scale})) });
 let house = defaultHouse(), plans = PRESETS.map(fromPreset), curId = 'now', opts = { snap:true, walls:'auto', night:false, names:true, eye:1.6 };
 try { const s = JSON.parse(localStorage.getItem(KEY)); if (s?.plans?.length) { house = {...house,...s.house}; plans = s.plans; curId = s.cur; opts = {...opts,...s.opts}; } } catch {}
 const plan = () => plans.find(p=>p.id===curId) || plans[0];
 /* 저장된 배치안에 남은 옛 '추정' 안방 가구를 사진 기준 가구로 바꿈. 사용자가 옮긴 경우는 그대로 둠 */
-const VER = 9;
+const VER = 10;
 const swapItems=(p,olds,add)=>{ const k=p.scale||HOUSE.scale, hit=olds.map(([n,x,z,r])=>p.items.find(i=>i.n===n&&i.r===r&&Math.hypot(i.x/k-x,i.z/k-z)<14)); if(hit.some(i=>!i)) return false;
   const q=fromPreset({items:add}).items; q.forEach(i=>{ i.x*=k/HOUSE.scale; i.z*=k/HOUSE.scale; if(i.fx) i.w=Math.round(i.w*k/HOUSE.scale*10)/10; }); p.items=[...p.items.filter(i=>!hit.includes(i)),...q]; if(p.updated) p.updated=Date.now(); return true; };
 const rescaled=(add,p)=>{ const t={scale:p.scale,items:[]}; swapItems(t,[],add); return t.items; };
@@ -38,6 +38,7 @@ function migrate(p) {
   if ((p.v||1)<9) { for (const i of [...p.items,...(p.hid||[])]) { if(i.k==='oventower'){ i.n='유리문 수납장·전자레인지'; i.toys=1; } else if(i.k==='minifridge'){ i.k='graycab'; i.n='회색 수납장 (세탁망)'; } else if(i.k==='fridge'&&i.n==='냉장고'&&i.c==='#8f9498'){ i.c='#bfc2c4'; i.deco=1; } }
     p.items.push(...rescaled(FIXK,p)); swapItems(p,[['문에 건 앞치마·빨간 가방',1212,385,180]],[APRON]); // 주방 PC는 12월 27일에 거실로 옮김
     if(['now','p-kids'].includes(p.base||p.id)){ swapItems(p,[['모니터',860,452,125],['선풍기·간식·병',940,450,180]],PENIN_NOW); if(swapItems(p,[['흰색 수납 책상',904,517,0],['버섯 램프',940,517,0],['코너 선반',811,451,90]],DESK_NOW)) p.items.push(...rescaled(AROUND_NOW,p)); if(p.items.some(i=>i.n==='원목 식탁'&&i.r===0&&Math.hypot(i.x/k-985,i.z/k-665)<3)) p.items.push(...rescaled(TABLE_NOW,p)); } }
+  if ((p.v||1)<10&&['now','p-kids'].includes(p.base||p.id)&&[['월넛 낮은 책장',1637,898],['월넛 책장',1687,754],['책 더미',1688,829]].every(([n,x,z])=>p.items.some(i=>i.n===n&&Math.hypot(i.x/k-x,i.z/k-z)<3))) p.items.push(...rescaled(MAIN_LAMP,p)); // 안방 책장 사이 조명
   for (const i of p.items) if (i.n==='거울'&&Math.hypot(i.x/k-776,i.z/k-1176)<6) i.x=784*k;
   p.v=VER; return p;
 }
@@ -203,9 +204,11 @@ function buildHouse() {
   houseG.add(ceilG);
   cor=makeCorridor(s,H); houseG.add(cor.base,cor.full,cor.low); planG.add(cor.plan);
   for (const [x,z,p] of [[985,665,9],[1000,1000,10],[620,1000,8],[590,280,8],[240,1000,8],[1490,900,8],[430,740,4],[1560,520,4],[200,430,5],[-350,220,7]]) { const l=new T.PointLight('#ffe8cd',p*.8,8,1.8); l.position.set(x*s,H-.35,z*s); lamps.add(l); }
+  upL=new T.PointLight('#fff1dc',0,7,1.6); lamps.add(upL); // 상향등 스탠드 불빛
   sun.position.set(box.cx+5,13,box.cz+9); sun.target.position.set(box.cx,0,box.cz); const c=sun.shadow.camera,q=Math.max(X1-X0,Z1-Z0)*.62; c.left=c.bottom=-q; c.right=c.top=q; c.near=1; c.far=40; c.updateProjectionMatrix();
   buildLabels(); applyLight(); draw();
 }
+let upL;
 const outs={};
 function applyLight(){ const n=opts.night; if(view==='walk'&&!outs[n]){ outs[n]=makeOutside(n); outs[n].position.x=box.cx; outs[n].position.z=box.cz; scene.add(outs[n]); } for(const k in outs) outs[k].visible=view==='walk'&&k===String(n); sun.intensity=n?0.12:view==='walk'?1.1:view==='2d'?1:1.7; sun.castShadow=view!=='2d'; sun.color.set(n?'#8fa6d6':'#fff3e0'); hemi.intensity=n?.15:view==='walk'?1.3:.6; scene.environmentIntensity=n?.12:view==='walk'?.5:.42; lamps.visible=n; hemi.groundColor.set(view==='walk'?'#fbf6ee':'#d9d2c6'); scene.background.set(view==='2d'?'#ffffff':n?'#2b3038':view==='walk'?'#d5e4ec':'#eef0f1'); }
 
@@ -216,6 +219,7 @@ function syncItems() {
   for (const [id,g] of meshes) if(!ids.has(id)){ itemsG.remove(g); clear(g); meshes.delete(id); }
   for (const i of list) { let g=meshes.get(i.id); const q=sig(i); if(!g||g.userData.q!==q){ if(g){itemsG.remove(g);clear(g);} g=buildModel(i); g.userData={id:i.id,q}; itemsG.add(g); meshes.set(i.id,g); }
     g.position.set(i.x,(i.y||0)/100+(isFlat(i)?.002+.003*(list.indexOf(i)%4):0),i.z); g.rotation.y=i.r*RAD; g.visible=!(view==='2d'&&(i.y||0)>=120&&i.id!==sel)&&!(view==='3d'&&(i.k==='cassette'||i.k==='ceillamp')&&i.id!==sel); }
+  const u=view!=='2d'&&list.find(i=>i.k==='uplight'); if(upL){ upL.intensity=u?4.2:0; if(u) upL.position.set(u.x+Math.sin(u.r*RAD)*.35,Math.min(house.height-.45,((u.y||0)+u.h)/100+.12),u.z+Math.cos(u.r*RAD)*.35); }
   drawHelp(); draw();
 }
 const selItem=()=>plan().items.find(i=>i.id===sel);
