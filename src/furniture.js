@@ -47,13 +47,15 @@ const CATALOG = {
 /* 현재 배치: x,z는 평면도 픽셀, 크기는 cm, r은 회전(0=도면 아래쪽을 향함, 90=오른쪽, 180=위, 270=왼쪽) */
 const F = (k,n,x,z,r,w,d,h,c,o={}) => ({k,n,x,z,r,w,d,h,c,...o});
 const FIX = { lock:1, fx:1 }; // fx: 집에 붙은 설비. 실측 보정 때 폭도 함께 늘고 줄어듦
+// 냉장고 위 장, 다용도실 옆 헤링본 타일 벽
+const FIXK = [ F('fridgetop','냉장고 위 장',1213,612,270,122,72,40,'#f1efea',{...FIX,y:190}), F('tilewall','헤링본 타일 벽',1144,294.2,0,70,2,240,'#f3f4f4',FIX) ];
 const FIXED = [
   F('closet','현관 신발장',88,688,90,214,40,236,'#f1efeb',{...FIX,float:1,y:-6}), F('closet','현관 거울장',263,616,270,80,40,236,'#f1efeb',{...FIX,mirrorEnd:1,y:-6}),
   F('counter','조리대 (가스레인지)',825.5,315.5,90,184,60,87,'#f3f2ef',{...FIX,hob:1,top:'#7d7873'}),
   F('counter','조리대 (싱크대)',978.5,248,0,215,60,87,'#f3f2ef',{...FIX,sink:1,top:'#7d7873'}),
   F('counter','ㄷ자 조리대',904,451.5,180,200,60,87,'#f3f2ef',{...FIX,penin:1,top:'#7d7873'}),
   F('upper','상부장 (왼쪽)',814,315,90,184,35,85,'#f3f2ef',{...FIX,y:150,hood:1}), F('upper','상부장 (창쪽)',965,234,0,235,35,85,'#f3f2ef',{...FIX,y:150,rail:1}),
-  F('oventower','오븐·수납장',1213,476,270,122,72,230,'#23262a',FIX),
+  F('oventower','유리문 수납장·전자레인지',1213,476,270,122,72,230,'#23262a',{...FIX,toys:1}), ...FIXK,
   F('tub','욕조',345,575,90,152,72,55,'#f8f8f7',{...FIX,real:1}), F('basin','세면대',430,520,0,60,46,85,'#fafafa',{...FIX,real:1}), F('toilet','변기',516,528,0,40,66,75,'#fafafa',{...FIX,real:1}),
   F('bathwall','욕실 거울장·선반',471.5,497,0,147,15,215,'#d6d0c9',FIX),
   F('basin','안방 세면대',1293,562,90,60,42,85,'#fafafa',FIX), F('toilet','안방 변기',1307,652,90,40,65,75,'#fafafa',FIX),
@@ -66,12 +68,35 @@ const UTIL_CLEAN = [
   F('tower','세탁·건조 타워',1417,337,270,70,83,189,'#e9e6df',{real:1}), F('topboard','타워 위 선반',1419,337,270,66,60,36,'#4a3a33',{y:190}),
   F('slimdraw','틈새 서랍장',1430,387.5,270,17,60,130,'#f4f4f2'), F('arack','앵글 선반 (수납함·에어프라이어)',1231,237,0,84,40,150,'#f3f3f1',{a:1}),
   F('arack','앵글 선반 (식료품)',1307,237,0,50,40,100,'#f3f3f1',{b:1}), F('utilcab','보조 수납장 (시리얼)',1370,246,0,58,55,100,'#ece6da'),
-  F('minifridge','소형 냉장고 (세탁망)',1296,370,180,50,50,85,'#a9adb0'),
+  F('graycab','회색 수납장 (세탁망)',1296,370,180,50,50,85,'#a9adb0'),
 ];
-const UTIL_NOW = [ ...UTIL_CLEAN, F('deter','세제 모음',1346,372,180,36,40,32,'#3a4f9a'), F('apron','문에 건 앞치마·빨간 가방',1212,385,180,66,16,150,'#e2a3a0',{y:8}) ];
-const KITCHEN_NOW = [
-  F('fridge','냉장고',1205,612,270,91,88,182,'#8f9498'), F('desk','흰색 수납 책상',904,517,0,200,50,87,'#f6f5f2',{store:1}),
+const APRON = F('apron','문에 건 앞치마·빨간 가방',1172,346,250,66,16,150,'#e2a3a0',{y:36});
+const UTIL_NOW = [ ...UTIL_CLEAN, F('deter','세제 모음',1346,372,180,36,40,32,'#3a4f9a'), APRON ];
+// 2026-12-26까지의 주방 (PC가 조리대에 있던 때)
+const KITCHEN_PREV = [
+  F('fridge','냉장고',1205,612,270,91,88,182,'#bfc2c4',{deco:1}), F('desk','흰색 수납 책상',904,517,0,200,50,87,'#f6f5f2',{store:1}),
   ...KITCHEN_PROPS, ...PENIN_PROPS, F('tlamp','버섯 램프',940,517,0,25,25,34,'#ffffff',{y:87}), F('shelf','코너 선반',811,451,90,55,25,140,'#f6f5f2',{y:90,cols:1,rows:4,fill:1}),
+  F('waterp','정수기',1070,240,0,26,45,45,'#e8edec',{y:87}),
+  F('table','원목 식탁',985,665,0,220,95,74,'#c68a4e'),
+  F('chair','식탁 의자',905,588,0,46,48,80,'#c79a67'), F('high','하이체어',985,588,0,48,48,80,'#dcb37c'), F('chair','식탁 의자',1065,588,0,46,48,80,'#c79a67'),
+  F('achair','팔걸이 의자',935,755,180,58,55,75,'#a9713f'), F('achair','팔걸이 의자',1055,755,180,58,55,75,'#a9713f'), F('high','하이체어',828,665,90,48,55,80,'#dcb37c'),
+  F('pendant','펜던트 조명',930,665,0,50,50,30,'#f7f7f5',{y:150}), F('pendant','펜던트 조명',1040,665,0,50,50,30,'#f7f7f5',{y:150}),
+];
+// 2026-12-27 사진: PC를 거실로 옮긴 뒤의 조리대와 수납 책상
+const PENIN_NOW = [ F('counterset','선풍기·커피 도구·와인',919,451,180,164,42,33,'#24272b',{y:87}) ];
+const DESK_NOW = [
+  F('desk','흰색 수납 책상 (월넛 테두리)',904,517,0,200,50,78,'#f6f5f2',{wal:1}), F('nook','코너 선반',811,451,90,55,25,140,'#f6f5f2',{y:90}),
+  F('deskleft','연필꽂이·꽃병·액자',866.5,517.5,0,126,42,42,'#c9a06a',{y:79}), F('tlamp','버섯 램프',950.5,517,0,24,24,33,'#fbfaf6',{y:79,dome:1}), F('deskbasket','바구니·초록 상자',989,517,0,42,38,30,'#f2efe6',{y:79}),
+];
+const AROUND_NOW = [
+  F('stoolpile','가죽 스툴 (책·바구니)',1044,519,0,48,42,82,'#3a2a26'), F('carton','라면 상자',1040,466,90,32,24,48,'#4a3a52'), F('letters','한글 놀이판',1017,447,90,50,3,62,'#4f7fb5',{y:14}),
+  F('letters','알파벳 놀이판',1146,297.2,0,60,3,84,'#7a63b8',{y:10,cols:5,rows:6}), F('perfbasket','흰색 빨래 바구니',1132,321,0,45,34,58,'#fbfbf9'), F('carton','검은 선물 상자',1145,416,270,24,16,32,'#1f1d1e',{gift:1}),
+  F('bin','흰색 휴지통',776,512,90,38,25,64,'#f4f4f2'),
+];
+const TABLE_NOW = [ F('tableset','태블릿·티슈·컵',985,665,0,190,72,20,'#f2f1ea',{y:74}) ];
+const KITCHEN_NOW = [
+  F('fridge','냉장고',1205,612,270,91,88,182,'#bfc2c4',{deco:1}),
+  ...KITCHEN_PROPS, ...PENIN_NOW, ...DESK_NOW, ...AROUND_NOW, ...TABLE_NOW,
   F('waterp','정수기',1070,240,0,26,45,45,'#e8edec',{y:87}),
   F('table','원목 식탁',985,665,0,220,95,74,'#c68a4e'),
   F('chair','식탁 의자',905,588,0,46,48,80,'#c79a67'), F('high','하이체어',985,588,0,48,48,80,'#dcb37c'), F('chair','식탁 의자',1065,588,0,46,48,80,'#c79a67'),
@@ -186,7 +211,7 @@ const livingNew = [
   F('plant','큰 화분',1218,1148,0,58,58,160,'#4d7a4c'), F('purifier','공기청정기',1228,850,270,50,38,100,'#f0f0ee'),
 ];
 const kitchenNew = [
-  F('fridge','냉장고',1205,612,270,91,88,182,'#8f9498'), F('lowcab','도어형 수납장 (잡동사니 숨김)',904,511,0,200,38,87,'#f4f2ee',{add:1}),
+  F('fridge','냉장고',1205,612,270,91,88,182,'#bfc2c4',{deco:1}), F('lowcab','도어형 수납장 (잡동사니 숨김)',904,511,0,200,38,87,'#f4f2ee',{add:1}),
   F('shelf','코너 선반',811,451,90,55,25,140,'#f6f5f2',{y:90,cols:1,rows:4,fill:1}), F('waterp','정수기',1070,240,0,26,45,45,'#e8edec',{y:87}),
   F('table','원목 식탁',985,672,0,220,95,74,'#c68a4e'), ...KITCHEN_PROPS, F('bench','벤치',985,605,0,170,36,45,'#c68a4e',{add:1}),
   F('achair','팔걸이 의자',935,762,180,58,55,75,'#a9713f'), F('achair','팔걸이 의자',1055,762,180,58,55,75,'#a9713f'), F('high','하이체어',835,672,90,48,55,80,'#dcb37c'),
@@ -202,7 +227,7 @@ const LIVING_TIDY = [
   F('drawers','서랍장',1229,1125,270,80,45,90,'#e5dccd',{rows:4}), F('purifier','공기청정기',1228,850,270,50,38,100,'#f0f0ee'),
 ];
 const HALL_TIDY = [ ...HALL_WALL, ...BATH_CLEAN, F('basket','빨래 바구니',688,600,90,45,32,60,'#f3f1ec'), F('basket','빨래 바구니',688,545,90,45,32,60,'#f3f1ec'), ...ENTRY_CLEAN ];
-const KITCHEN_TIDY = [ ...KITCHEN_NOW.filter(i=>!['monitor','tlamp','sinkprops','peninprops'].includes(i.k)), F('tlamp','버섯 램프',930,517,0,25,25,34,'#ffffff',{y:87}) ];
+const KITCHEN_TIDY = [ ...KITCHEN_PREV.filter(i=>!['monitor','tlamp','sinkprops','peninprops'].includes(i.k)), F('tlamp','버섯 램프',930,517,0,25,25,34,'#ffffff',{y:87}) ];
 // 현관 밖 우리 집 물건: 2026-12-27 사진 기준 (복도 바닥은 집보다 5cm 낮음)
 const OUT_NOW = [
   F('bike','민트색 자전거',2,357,0,165,46,100,'#7fc0bd',{y:-5,bask:'#26282b'}), F('bike','흰색 어린이 자전거',162,356,180,115,40,78,'#f2f1ee',{y:-5,bask:'#f2f1ee'}), F('wirerack','철제 선반',257,357.5,270,46,50,92,'#eeeeec',{y:-5}),
@@ -211,9 +236,9 @@ const OUT_NOW = [
 const home = [...FIXED, ...LIVING_FIXED, ...WARD_REAL, ...SAFE_REAL, ...OUT_NOW], base = [...home, ...MAIN_REAL], baseNow = [...home, ...MAIN_NOW];
 const PRESETS = [
   { id:'now', name:'현재 배치', items:[...baseNow,...KITCHEN_NOW,...UTIL_NOW,...HALL_NOW,...LIVING_NOW,...KID1_NOW,...KID2_NOW] },
-  { id:'prev', name:'이전 배치 (12월 26일까지)', items:[...base,...KITCHEN_NOW,...UTIL_NOW,...HALL_NOW,...LIVING_PREV,...KID1_NOW,...KID2_NOW] },
+  { id:'prev', name:'이전 배치 (12월 26일까지)', items:[...base,...KITCHEN_PREV,...UTIL_NOW,...HALL_NOW,...LIVING_PREV,...KID1_NOW,...KID2_NOW] },
   { id:'tidy', name:'정리된 배치 (2024)', items:[...base,...KITCHEN_TIDY,...UTIL_CLEAN,...HALL_TIDY,...LIVING_TIDY,...KID1_CLEAN,...KID2_CLEAN] },
-  { id:'p-living', name:'제안 1 · 거실 놀이존 분리', items:[...base,...KITCHEN_NOW,...UTIL_NOW,...HALL_NOW,...livingNew,...KID1_NOW,...KID2_NOW] },
+  { id:'p-living', name:'제안 1 · 거실 놀이존 분리', items:[...base,...KITCHEN_PREV,...UTIL_NOW,...HALL_NOW,...livingNew,...KID1_NOW,...KID2_NOW] },
   { id:'p-kids', name:'제안 2 · 둘째·셋째 방', items:[...baseNow,...KITCHEN_NOW,...UTIL_NOW,...HALL_NOW,...LIVING_NOW,...KID1_NOW,...kid2New] },
   { id:'p-kitchen', name:'제안 3 · 식탁·창가 서재', items:[...base,...kitchenNew,...UTIL_NOW,...HALL_NOW,
       ...LIVING_PREV.filter(i=>!['낮은 테이블','유아 의자','유아 소파','큰 화분'].includes(i.n)),

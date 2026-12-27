@@ -8,12 +8,12 @@ const clone = o => JSON.parse(JSON.stringify(o));
 const isLocalFile = location.protocol === 'file:' || location.hostname === 'localhost';
 const defaultHouse = () => ({ scale:HOUSE.scale, height:HOUSE.height, floor:'oak', wall:'#f7f5f1', accent:'#b9ac98', updated:0 });
 // 내부 저장 단위: 위치 m, 크기 cm
-const fromPreset = p => ({ id:p.id, name:p.name, scale:HOUSE.scale, v:8, updated:0, items:p.items.map(i=>({...i,id:uid(),x:i.x*HOUSE.scale,z:i.z*HOUSE.scale})) });
+const fromPreset = p => ({ id:p.id, name:p.name, scale:HOUSE.scale, v:9, updated:0, items:p.items.map(i=>({...i,id:uid(),x:i.x*HOUSE.scale,z:i.z*HOUSE.scale})) });
 let house = defaultHouse(), plans = PRESETS.map(fromPreset), curId = 'now', opts = { snap:true, walls:'auto', night:false, names:true, eye:1.6 };
 try { const s = JSON.parse(localStorage.getItem(KEY)); if (s?.plans?.length) { house = {...house,...s.house}; plans = s.plans; curId = s.cur; opts = {...opts,...s.opts}; } } catch {}
 const plan = () => plans.find(p=>p.id===curId) || plans[0];
 /* 저장된 배치안에 남은 옛 '추정' 안방 가구를 사진 기준 가구로 바꿈. 사용자가 옮긴 경우는 그대로 둠 */
-const VER = 8;
+const VER = 9;
 const swapItems=(p,olds,add)=>{ const k=p.scale||HOUSE.scale, hit=olds.map(([n,x,z,r])=>p.items.find(i=>i.n===n&&i.r===r&&Math.hypot(i.x/k-x,i.z/k-z)<14)); if(hit.some(i=>!i)) return false;
   const q=fromPreset({items:add}).items; q.forEach(i=>{ i.x*=k/HOUSE.scale; i.z*=k/HOUSE.scale; if(i.fx) i.w=Math.round(i.w*k/HOUSE.scale*10)/10; }); p.items=[...p.items.filter(i=>!hit.includes(i)),...q]; if(p.updated) p.updated=Date.now(); return true; };
 const rescaled=(add,p)=>{ const t={scale:p.scale,items:[]}; swapItems(t,[],add); return t.items; };
@@ -35,6 +35,9 @@ function migrate(p) {
   if ((p.v||1)<7) { for (const i of p.items) if (i.n==='드레스룸 행거'&&Math.hypot(i.x/k-1583.5,i.z/k-384)<3) { i.x=1587*k; i.w=105; } else if (i.n==='드레스룸 장'&&i.fx) { i.k='dressbuilt'; i.n='드레스룸 화장대'; i.d=45; i.x+=3*k; } // 이날 거실·안방을 새로 배치해, 그 전에 고친 안은 '이전 배치'를 기준으로 삼음
     swapItems(p,[['행거 (추정)',1757,522,270]],WARD_REAL); p.items.push(...rescaled(SAFE_REAL,p)); if(p.base==='now') p.base='prev'; }
   if ((p.v||1)<8) { if((p.base||p.id)!=='tidy'&&swapItems(p,[['검은 책가방',612,236,270],['베이지 백팩',700,337.5,0]],KID1_BAGS)) p.items.push(...rescaled(KID1_WALL,p)); p.items.push(...rescaled(OUT_NOW,p)); const f=i=>i.n!=='장난감 놀이집'||Math.hypot(i.x/k-1345,i.z/k-1164)>14; p.items=p.items.filter(f); if(p.hid) p.hid=p.hid.filter(f); } // 집 앞 물건을 옮길 수 있게 가구로 바꿈, 발코니에 잘못 넣은 놀이집은 뺌
+  if ((p.v||1)<9) { for (const i of [...p.items,...(p.hid||[])]) { if(i.k==='oventower'){ i.n='유리문 수납장·전자레인지'; i.toys=1; } else if(i.k==='minifridge'){ i.k='graycab'; i.n='회색 수납장 (세탁망)'; } else if(i.k==='fridge'&&i.n==='냉장고'&&i.c==='#8f9498'){ i.c='#bfc2c4'; i.deco=1; } }
+    p.items.push(...rescaled(FIXK,p)); swapItems(p,[['문에 건 앞치마·빨간 가방',1212,385,180]],[APRON]); // 주방 PC는 12월 27일에 거실로 옮김
+    if(['now','p-kids'].includes(p.base||p.id)){ swapItems(p,[['모니터',860,452,125],['선풍기·간식·병',940,450,180]],PENIN_NOW); if(swapItems(p,[['흰색 수납 책상',904,517,0],['버섯 램프',940,517,0],['코너 선반',811,451,90]],DESK_NOW)) p.items.push(...rescaled(AROUND_NOW,p)); if(p.items.some(i=>i.n==='원목 식탁'&&i.r===0&&Math.hypot(i.x/k-985,i.z/k-665)<3)) p.items.push(...rescaled(TABLE_NOW,p)); } }
   for (const i of p.items) if (i.n==='거울'&&Math.hypot(i.x/k-776,i.z/k-1176)<6) i.x=784*k;
   p.v=VER; return p;
 }
@@ -164,7 +167,7 @@ function buildHouse() {
       else { // 여닫이문
         for(const x of[o.a+.02,o.b-.02]) seg(full,white,x-.02,x+.02,0,head,w.t+.02); const L=o.b-o.a-.04, hp=o.hinge==='a'?o.a+.02:o.b-.02, f=w.fixed+o.dir*w.t/2; const leaf=o.leaf?mat(o.leaf):white;
         if(o.ang){ // 살짝 열어 둔 문 (경첩을 축으로 돌림, 안쪽 면은 +x)
-          const G=new T.Group(), ln=mat('#d5d4cf'), st=mat('#8f9498',{metalness:.7,roughness:.4}), bb=(bw,bh,bd,x,y,z,m)=>{ const e=new T.Mesh(UB,m); e.scale.set(bw,bh,bd); e.position.set(x,y+bh/2,z); e.castShadow=e.receiveShadow=true; G.add(e); }; G.position.set(hp,0,f); G.rotation.y=(90-o.ang)*RAD; full.add(G); bb(.04,head-.015,L,0,.005,-L/2,leaf);
+          const G=new T.Group(), ln=mat('#d5d4cf'), st=mat('#8f9498',{metalness:.7,roughness:.4}), bb=(bw,bh,bd,x,y,z,m)=>{ const e=new T.Mesh(UB,m); e.scale.set(bw,bh,bd); e.position.set(x,y+bh/2,z); e.castShadow=e.receiveShadow=true; G.add(e); }; const e=o.hinge==='a'?1:-1, sn=Math.sin(o.ang*RAD), cs=Math.cos(o.ang*RAD), [vx,vz]=w.hz?[e*cs,o.dir*sn]:[o.dir*sn,e*cs]; G.position.set(w.hz?hp:f,0,w.hz?f:hp); G.rotation.y=Math.atan2(-vx,-vz); full.add(G); bb(.04,head-.015,L,0,.005,-L/2,leaf);
           for(const e of[-1,1]){ for(const z of[.13,L-.13]) bb(.004,head-.4,.008,e*.021,.2,-z,ln); for(const y of[.2,head-.2]) bb(.004,.008,L-.26,e*.021,y,-L/2,ln); bb(.02,.055,.055,e*.028,.97,-(L-.06),st); bb(.016,.018,.13,e*.055,.99,-(L-.11),st); } bb(.07,.02,.02,.05,head-.14,-(L-.12),st); }
         else { const q=w.hz?bx(full,leaf,hp-.02,hp+.02,.005,head-.01,Math.min(f,f+o.dir*L),Math.max(f,f+o.dir*L)):bx(full,leaf,Math.min(f,f+o.dir*L),Math.max(f,f+o.dir*L),.005,head-.01,hp-.02,hp+.02); }
         if(o.mold&&w.hz){ const ln=mat('#c9c7c1'),st=mat('#8f9498',{metalness:.7,roughness:.4}),gd=mat('#d9d3bd'), Z=q=>f+o.dir*q; for(const e of[-1,1]){ const x=hp+e*.021, v=(z,y0,y1)=>bx(full,ln,x-.002,x+.002,y0,y1,z-.004,z+.004,false), h=y=>bx(full,ln,x-.002,x+.002,y,y+.008,Math.min(Z(.13),Z(L-.13)),Math.max(Z(.13),Z(L-.13)),false); v(Z(.13),.2,head-.17); v(Z(L-.13),.2,head-.17); h(.2); h(head-.17); }
