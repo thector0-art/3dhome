@@ -44,6 +44,8 @@ progress{width:100%;accent-color:var(--acc)}.nudge{display:grid;grid-template-co
 #labels b.dim{background:var(--acc);color:#fff;text-shadow:none;padding:1px 6px;border-radius:5px}#labels b.dim.bad{background:var(--bad)}
 #labels b.it{font-weight:500;color:#2f363b;background:#ffffffd1;padding:0 5px;border-radius:4px;text-shadow:none}
 #hint{position:absolute;left:12px;bottom:12px;font-size:13px;color:var(--sub);background:#ffffffd9;padding:4px 10px;border-radius:7px;max-width:calc(100% - 24px)}#hint:empty{display:none}
+#jump{position:absolute;left:16px;top:16px;width:auto;max-width:170px;z-index:2}
+#stage:has(#pad:not([hidden])) #hint{max-width:calc(100% - 218px)}
 #pad{position:absolute;right:16px;bottom:16px;display:grid;grid-template:"a w b" 52px "l s r" 52px/52px 52px 52px;gap:6px}
 #pad button{font-size:20px;padding:0;min-height:52px;touch-action:none;user-select:none}
 #pad [data-k=KeyW]{grid-area:w}#pad [data-k=KeyA]{grid-area:l}#pad [data-k=KeyS]{grid-area:s}#pad [data-k=KeyD]{grid-area:r}

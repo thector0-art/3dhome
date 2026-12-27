@@ -8,12 +8,12 @@ const clone = o => JSON.parse(JSON.stringify(o));
 const isLocalFile = location.protocol === 'file:' || location.hostname === 'localhost';
 const defaultHouse = () => ({ scale:HOUSE.scale, height:HOUSE.height, floor:'oak', wall:'#f7f5f1', accent:'#b9ac98', updated:0 });
 // 내부 저장 단위: 위치 m, 크기 cm
-const fromPreset = p => ({ id:p.id, name:p.name, scale:HOUSE.scale, v:6, updated:0, items:p.items.map(i=>({...i,id:uid(),x:i.x*HOUSE.scale,z:i.z*HOUSE.scale})) });
+const fromPreset = p => ({ id:p.id, name:p.name, scale:HOUSE.scale, v:7, updated:0, items:p.items.map(i=>({...i,id:uid(),x:i.x*HOUSE.scale,z:i.z*HOUSE.scale})) });
 let house = defaultHouse(), plans = PRESETS.map(fromPreset), curId = 'now', opts = { snap:true, walls:'auto', night:false, names:true, eye:1.6 };
 try { const s = JSON.parse(localStorage.getItem(KEY)); if (s?.plans?.length) { house = {...house,...s.house}; plans = s.plans; curId = s.cur; opts = {...opts,...s.opts}; } } catch {}
 const plan = () => plans.find(p=>p.id===curId) || plans[0];
 /* 저장된 배치안에 남은 옛 '추정' 안방 가구를 사진 기준 가구로 바꿈. 사용자가 옮긴 경우는 그대로 둠 */
-const VER = 6;
+const VER = 7;
 const swapItems=(p,olds,add)=>{ const k=p.scale||HOUSE.scale, hit=olds.map(([n,x,z,r])=>p.items.find(i=>i.n===n&&i.r===r&&Math.hypot(i.x/k-x,i.z/k-z)<14)); if(hit.some(i=>!i)) return false;
   const q=fromPreset({items:add}).items; q.forEach(i=>{ i.x*=k/HOUSE.scale; i.z*=k/HOUSE.scale; if(i.fx) i.w=Math.round(i.w*k/HOUSE.scale*10)/10; }); p.items=[...p.items.filter(i=>!hit.includes(i)),...q]; if(p.updated) p.updated=Date.now(); return true; };
 const rescaled=(add,p)=>{ const t={scale:p.scale,items:[]}; swapItems(t,[],add); return t.items; };
@@ -24,7 +24,7 @@ function migrate(p) {
   swapItems(p,[['침대 (패밀리)',185,1093,90],['책상',386,1105,270],['낮은 서랍장',391,1000,270]],(p.base||p.id)==='tidy'?KID2_CLEAN:KID2_NOW)||swapItems(p,[['둘째 침대',183,1121,90],['셋째 침대',125,943,0],['2인 책상',386,1072,270],['서랍장',250,846,0],['둘째 의자',335,1025,90],['셋째 의자',335,1110,90]],kid2New);
   swapItems(p,[['현관 선반',185,789,180]],(p.base||p.id)==='tidy'?ENTRY_CLEAN:ENTRY_NOW)&&p.items.push(...rescaled(HALL_WALL,p));
   swapItems(p,[['서랍장',612,701,0]],HALL_NOW.filter(i=>/서랍장|손세정제/.test(i.n)));
-  swapItems(p,[['흰색 수납장',728,985,270],['흰색 책장',705,1156,180],['주방놀이',588,1155,180],['트램펄린',640,970,0],['원형 러그',590,1070,0]],LIVING_NOW.filter(i=>/흰색 책장|꽃병|주방놀이|트램펄린|러그|인형 바구니|놀이 책상|블록|장난감|수레|스툴|외투|올리브|벽등/.test(i.n)));
+  swapItems(p,[['흰색 수납장',728,985,270],['흰색 책장',705,1156,180],['주방놀이',588,1155,180],['트램펄린',640,970,0],['원형 러그',590,1070,0]],LIVING_PREV.filter(i=>/흰색 책장|꽃병|주방놀이|트램펄린|러그|인형 바구니|놀이 책상|블록|장난감|수레|스툴|외투|올리브|벽등/.test(i.n)));
   for (const i of p.items) if (i.fx) { const f=FIXED.find(q=>q.n===i.n&&q.y===-6); if (f) { i.y=f.y; i.h=f.h; i.c=f.c; delete i.mirror; if(f.float) i.float=1; if(f.mirrorEnd) i.mirrorEnd=1; } }
   swapItems(p,[['아이방 붙박이장',447,258,90],['벙커 침대 + 책상',709,214,270],['디지털 피아노',498,449,180],['이동식 카트',613,116,0],['학생 의자',675,170,90]],(p.base||p.id)==='tidy'?KID1_CLEAN:KID1_NOW);
   if ((p.v||1)<5) { const tidy=(p.base||p.id)==='tidy', pen=swapItems(p,[['ㄷ자 조리대',904,451.5,0]],FIXED.filter(i=>i.penin));
@@ -32,6 +32,8 @@ function migrate(p) {
     swapItems(p,[['세탁·건조 타워 (추정)',1418,263,0]],tidy?UTIL_CLEAN:UTIL_NOW); if (pen) p.items.push(...rescaled(tidy?KITCHEN_PROPS.slice(1):KITCHEN_PROPS,p)); swapItems(p,[['모니터',880,514,0]],PENIN_PROPS); }
   if ((p.v||1)<6) { for (const i of p.items) if (i.fx) { const f=FIXED.find(q=>q.n===i.n&&q.real); if (f) { i.real=1; i.d=f.d; i.x=f.x*k; i.z=f.z*k; } }
     p.items.push(...rescaled([...FIXED.filter(i=>i.k==='bathwall'),...((p.base||p.id)==='tidy'?BATH_CLEAN:BATH_NOW)],p)); }
+  if ((p.v||1)<7) { for (const i of p.items) if (i.n==='드레스룸 행거'&&Math.hypot(i.x/k-1583.5,i.z/k-384)<3) { i.x=1587*k; i.w=105; } else if (i.n==='드레스룸 장'&&i.fx) { i.k='dressbuilt'; i.n='드레스룸 화장대'; i.d=45; i.x+=3*k; } // 이날 거실·안방을 새로 배치해, 그 전에 고친 안은 '이전 배치'를 기준으로 삼음
+    swapItems(p,[['행거 (추정)',1757,522,270]],WARD_REAL); p.items.push(...rescaled(SAFE_REAL,p)); if(p.base==='now') p.base='prev'; }
   for (const i of p.items) if (i.n==='거울'&&Math.hypot(i.x/k-776,i.z/k-1176)<6) i.x=784*k;
   p.v=VER; return p;
 }
@@ -116,7 +118,7 @@ pan2.enableRotate=false; pan2.screenSpacePanning=true; pan2.mouseButtons={LEFT:T
 let need=true; const draw=()=>{need=true}; orb.addEventListener('change',draw); pan2.addEventListener('change',draw);
 const cam=()=>view==='2d'?ortho:view==='walk'?walk:persp;
 const clear=g=>{ g.traverse(o=>{ if(o.geometry&&![UB,UC,US].includes(o.geometry)) o.geometry.dispose(); }); g.clear(); };
-let ceilG=new T.Group(), wallGs=[], box={};
+let ceilG=new T.Group(), wallGs=[], box={}, cor=null;
 
 function buildHouse() {
   calcHouse(); clear(houseG); clear(planG); wallGs=[]; lamps.clear(); window.__ceil=house.height; const s=S(), H=house.height;
@@ -149,12 +151,12 @@ function buildHouse() {
       else if (o.t==='panel') { seg(full,white,o.a,o.b,0,head,.05,.035); seg(low,white,o.a,o.b,0,.12); for(let i=1;i<3;i++){const x=o.a+(o.b-o.a)*i/3; seg(full,mat('#b9b5ac'),x-.004,x+.004,.02,head-.02,.052,.036);} seg(planG,winM,o.a,o.b,2.6,2.605,.04); }
       else if (o.t==='slide'||o.t==='glass') { seg(full,glass,o.a,(o.a+o.b)/2,0,head,.02); if(o.blind) for(let y=head*(1-o.blind)+.1;y<head-.02;y+=.05){ const q=seg(full,white,o.a,o.b,y,y+.006,.045,-(w.t/2+.03)); q.rotation.x=.7; } for(const x of[o.a+.02,(o.a+o.b)/2,o.b-.02]) seg(full,o.t==='glass'?metal():white,x-.02,x+.02,0,head,.05); seg(planG,winM,o.a,(o.a+o.b)/2,2.6,2.605,.04); }
       else if (o.entry) { // 현관문: 닫힌 상태, 안쪽에 도어락·우산걸이 (사진 기준)
-        const n=-o.dir, dk=mat('#3b332e',{roughness:.8}), fr='#2e2825', z=n*w.t/2-n*.12, at=t=>z+n*t, L=o.b-o.a; seg(full,dk,o.a,o.b,-.06,head,.05,z); for(const x of[o.a+.02,o.b-.02]) seg(full,mat(fr),x-.02,x+.02,-.06,head,.07,z); seg(full,mat(fr),o.a,o.b,head-.04,head,.07,z); seg(low,dk,o.a,o.b,0,.12,.05,z);
-        seg(full,mat('#1b1c1e',{roughness:.3}),o.a+.08,o.a+.15,.95,1.15,.04,at(.045)); seg(full,metal(),o.b-.28,o.b-.08,1.93,1.99,.05,at(.05)); seg(full,metal(),o.b-.42,o.b-.1,2.02,2.035,.02,at(.06));
-        const u=o.a+L*.6; seg(full,mat('#17181a'),u-.15,u+.15,1.32,1.42,.05,at(.05)); [['#c9a06a','#dcb9bd',.52],['#8fc31f','#4a6f9c',.54],['#7a5434','#8a6238',.62]].forEach(([a,b,l],i)=>{ const x=u-.1+i*.1; seg(full,mat(a),x-.008,x+.008,1.2,1.32,.016,at(.06)); const c=new T.Mesh(new T.CylinderGeometry(.03,.008,l,12),mat(b)); c.position.set(x,1.2-l/2,w.fixed+at(.065)); full.add(c); });
+        const n=-o.dir, dk=mat('#3b332e',{roughness:.8}), fr='#2e2825', z=n*w.t/2-n*.12, at=t=>z+n*t, L=o.b-o.a; const E=new T.Group(), PV=new T.Group(), HX=o.b-.03, HZ=w.fixed+z; PV.position.set(HX,0,HZ); PV.rotation.y=-Math.PI*.49; E.position.set(-HX,0,-HZ); PV.add(E); full.add(PV); seg(E,dk,o.a+.04,o.b-.04,-.05,head-.04,.05,z); for(const x of[o.a+.02,o.b-.02]) seg(full,mat(fr),x-.02,x+.02,-.06,head,.07,z); seg(full,mat(fr),o.a,o.b,head-.04,head,.07,z);
+        seg(E,mat('#1b1c1e',{roughness:.3}),o.a+.08,o.a+.15,.95,1.15,.04,at(.045)); seg(E,metal(),o.b-.28,o.b-.08,1.93,1.99,.05,at(.05)); seg(E,metal(),o.b-.42,o.b-.1,2.02,2.035,.02,at(.06));
+        const u=o.a+L*.6; seg(E,mat('#17181a'),u-.15,u+.15,1.32,1.42,.05,at(.05)); [['#c9a06a','#dcb9bd',.52],['#8fc31f','#4a6f9c',.54],['#7a5434','#8a6238',.62]].forEach(([a,b,l],i)=>{ const x=u-.1+i*.1; seg(E,mat(a),x-.008,x+.008,1.2,1.32,.016,at(.06)); const c=new T.Mesh(new T.CylinderGeometry(.03,.008,l,12),mat(b)); c.position.set(x,1.2-l/2,w.fixed+at(.065)); E.add(c); });
         const hp=o.b-.02, R=L-.04, pts=[]; for(let i=0;i<=16;i++){ const t=i/16*Math.PI/2; pts.push(new T.Vector3(hp-Math.cos(t)*R,2.6,w.fixed+o.dir*Math.sin(t)*R)); } pts.push(new T.Vector3(hp,2.6,w.fixed)); planG.add(new T.Line(new T.BufferGeometry().setFromPoints(pts),lineM)); seg(planG,mat('#3b332e'),o.a,o.b,2.6,2.605,.05); }
       else { // 여닫이문
-        for(const x of[o.a+.02,o.b-.02]) seg(full,white,x-.02,x+.02,0,head,w.t+.02); const L=o.b-o.a-.04, hp=o.hinge==='a'?o.a+.02:o.b-.02, f=w.fixed+o.dir*w.t/2; const leaf=o.entry?mat('#5a4c42'):white;
+        for(const x of[o.a+.02,o.b-.02]) seg(full,white,x-.02,x+.02,0,head,w.t+.02); const L=o.b-o.a-.04, hp=o.hinge==='a'?o.a+.02:o.b-.02, f=w.fixed+o.dir*w.t/2; const leaf=o.leaf?mat(o.leaf):white;
         const q=w.hz?bx(full,leaf,hp-.02,hp+.02,.005,head-.01,Math.min(f,f+o.dir*L),Math.max(f,f+o.dir*L)):bx(full,leaf,Math.min(f,f+o.dir*L),Math.max(f,f+o.dir*L),.005,head-.01,hp-.02,hp+.02);
         if(o.mold&&w.hz){ const ln=mat('#c9c7c1'),st=mat('#8f9498',{metalness:.7,roughness:.4}),gd=mat('#d9d3bd'), Z=q=>f+o.dir*q; for(const e of[-1,1]){ const x=hp+e*.021, v=(z,y0,y1)=>bx(full,ln,x-.002,x+.002,y0,y1,z-.004,z+.004,false), h=y=>bx(full,ln,x-.002,x+.002,y,y+.008,Math.min(Z(.13),Z(L-.13)),Math.max(Z(.13),Z(L-.13)),false); v(Z(.13),.2,head-.17); v(Z(L-.13),.2,head-.17); h(.2); h(head-.17); }
           for(const y of[.2,1.4,1.75]) bx(full,st,hp-.024,hp+.024,y,y+.1,Math.min(f,Z(.03)),Math.max(f,Z(.03)),false); for(const x of[o.a,o.b]) bx(full,gd,x-.014,x+.014,0,1,w.fixed-o.dir*(w.t/2+.03),w.fixed-o.dir*(w.t/2+.005),false); }
@@ -187,7 +189,8 @@ function buildHouse() {
     for(const a of[-.15,.15]){ for(let q=Z-.26;q>z0;q-=.03) cyl(g,.082+(Math.round(q*100)%2)*.006,.022,X+a,H-.2,q,'z'); for(let q=Z+.26;q<Z+.5;q+=.03) cyl(g,.082,.022,X+a,H-.2,q,'z'); bx(ceilG,w,X+a-.1,X+a+.1,H-.25,H-.15,Z+.5,z1,false); }
     cyl(w,.07,1319*s-x0,(1319*s+x0)/2,H-.09,z0+.08,'x'); cyl(w,.07,H,1319*s,H/2,z0+.07); cyl(w,.02,z1-z0,x1-.03,2.02,(z0+z1)/2,'z'); cyl(w,.022,x1-x0-.3,(x1+x0+.3)/2,2.08,z1-.03,'x'); for(const a of[.05,.13]) cyl(w,.022,.75,x1-a,1.7,z1-.03); }
   houseG.add(ceilG);
-  for (const [x,z,p] of [[985,665,9],[1000,1000,10],[620,1000,8],[590,280,8],[240,1000,8],[1490,900,8],[430,740,4],[1560,520,4]]) { const l=new T.PointLight('#ffe8cd',p*.8,8,1.8); l.position.set(x*s,H-.35,z*s); lamps.add(l); }
+  cor=makeCorridor(s,H); houseG.add(cor.base,cor.full,cor.low); planG.add(cor.plan);
+  for (const [x,z,p] of [[985,665,9],[1000,1000,10],[620,1000,8],[590,280,8],[240,1000,8],[1490,900,8],[430,740,4],[1560,520,4],[200,430,5],[-350,220,7]]) { const l=new T.PointLight('#ffe8cd',p*.8,8,1.8); l.position.set(x*s,H-.35,z*s); lamps.add(l); }
   sun.position.set(box.cx+5,13,box.cz+9); sun.target.position.set(box.cx,0,box.cz); const c=sun.shadow.camera,q=Math.max(X1-X0,Z1-Z0)*.62; c.left=c.bottom=-q; c.right=c.top=q; c.near=1; c.far=40; c.updateProjectionMatrix();
   buildLabels(); applyLight(); draw();
 }
@@ -217,7 +220,7 @@ function drawHelp() {
 
 /* ───────── 라벨 ───────── */
 let roomL=[]; const lab=$('#labels'), V=new T.Vector3();
-function buildLabels(){ const s=S(); roomL=HOUSE.rooms.filter(r=>r.name).map(r=>{ const m2=r.rects.reduce((a,[x,y,c,d])=>a+(c-x)*(d-y),0)*s*s, big=r.rects.reduce((a,b)=>(b[2]-b[0])*(b[3]-b[1])>(a[2]-a[0])*(a[3]-a[1])?b:a); const [lx,lz]=r.label||[(big[0]+big[2])/2,(big[1]+big[3])/2]; return {p:[lx*s,0,lz*s],t:`${r.name}\n${m2.toFixed(1)}㎡`,sub:m2}; }); }
+function buildLabels(){ const s=S(); roomL=HOUSE.rooms.filter(r=>r.name).map(r=>{ const m2=r.rects.reduce((a,[x,y,c,d])=>a+(c-x)*(d-y),0)*s*s, big=r.rects.reduce((a,b)=>(b[2]-b[0])*(b[3]-b[1])>(a[2]-a[0])*(a[3]-a[1])?b:a); const [lx,lz]=r.label||[(big[0]+big[2])/2,(big[1]+big[3])/2]; return {p:[lx*s,0,lz*s],t:`${r.name}\n${m2.toFixed(1)}㎡`,sub:m2}; }); roomL.push({p:[-355*s,0,250*s],t:'엘리베이터 앞',sub:9.5},{p:[-74*s,0,105*s],t:'엘리베이터',sub:8.5}); }
 function drawLabels(){ const W=stage.clientWidth,H=stage.clientHeight,c=cam(),L=[]; const pxm=view==='2d'?W/((ortho.right-ortho.left)/ortho.zoom):0;
   if(view==='2d'){ if(opts.names&&pxm>62) for(const i of shown().items) if(i.w*i.d>2600&&!isFlat(i)&&(i.y||0)<120&&i.id!==sel) { const [a,b]=half(i); if(a*2*pxm>i.n.length*9) L.push({p:[i.x,0,i.z],t:i.n.replace(' (추정)',''),c:'it'}); }
     for(const r of roomL) if(!(opts.names&&pxm>62)||r.sub<9) { if(pxm>34||r.sub>9) L.push({...r}); } }
@@ -230,8 +233,8 @@ function drawLabels(){ const W=stage.clientWidth,H=stage.clientHeight,c=cam(),L=
 function fit() { const W=stage.clientWidth,H=stage.clientHeight,a=W/H; persp.aspect=walk.aspect=a; persp.updateProjectionMatrix(); walk.updateProjectionMatrix(); const w=box.X1-box.X0+1.2,h=box.Z1-box.Z0+1.2,v=Math.max(h,w/a)/2; ortho.top=v; ortho.bottom=-v; ortho.left=-v*a; ortho.right=v*a; ortho.updateProjectionMatrix(); renderer.setSize(W,H); draw(); }
 function homeCam() { const a=stage.clientWidth/stage.clientHeight, k=clamp(1.74/a,1,3); orb.target.set(box.cx,0,box.cz+.1); persp.position.set(box.cx,12.6*k,box.cz+.1+9.2*k); orb.update(); ortho.position.set(box.cx,20,box.cz); pan2.target.set(box.cx,0,box.cz); ortho.zoom=1; ortho.updateProjectionMatrix(); pan2.update(); walk.position.set(850*S(),opts.eye,780*S()); walk.rotation.set(-.12,-2.65,0); }
 const HINT={ '2d':'가구를 끌면 옮겨지고, 빈 곳을 끌면 화면이 이동합니다. 휠이나 두 손가락으로 확대', '3d':'빈 곳을 끌면 회전, 오른쪽 버튼이나 두 손가락으로 이동. 가구는 눌러서 선택한 뒤 끌기', 'walk':'끌어서 둘러보고 W A S D 또는 화살표로 걷기. 바닥을 두 번 누르면 그 자리로 이동' };
-function setView(v){ view=v; $$('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===v)); orb.enabled=v==='3d'; pan2.enabled=v==='2d'; planG.visible=v==='2d'; ceilG.visible=v==='walk'; $('#pad').hidden=v!=='walk'; $('#hint').textContent=measuring?'바닥에서 두 점을 차례로 누르세요':HINT[v]; if(v==='walk') walk.position.y=opts.eye; applyLight(); syncItems(); renderTray(); }
-function wallVis(){ const c=persp.position; for(const {w,full,low} of wallGs){ let hide=false; if(view==='2d') hide=true; else if(view==='3d'){ if(opts.walls==='low') hide=true; else if(opts.walls==='auto'&&w.out){ const s=w.hz?c.z-w.fixed:c.x-w.fixed; hide=s*w.out>0; } } full.visible=!hide; low.visible=hide; } }
+function setView(v){ view=v; $$('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===v)); orb.enabled=v==='3d'; pan2.enabled=v==='2d'; planG.visible=v==='2d'; ceilG.visible=v==='walk'; $('#pad').hidden=$('#jump').hidden=v!=='walk'; $('#hint').textContent=measuring?'바닥에서 두 점을 차례로 누르세요':HINT[v]; if(v==='walk') walk.position.y=opts.eye; applyLight(); syncItems(); renderTray(); }
+function wallVis(){ const c=persp.position; if(cor){ cor.full.visible=view==='walk'; cor.low.visible=view!=='walk'; } for(const {w,full,low} of wallGs){ let hide=false; if(view==='2d') hide=true; else if(view==='3d'){ if(opts.walls==='low') hide=true; else if(opts.walls==='auto'&&w.out){ const s=w.hz?c.z-w.fixed:c.x-w.fixed; hide=s*w.out>0; } } full.visible=!hide; low.visible=hide; } }
 
 /* ───────── 편집 ───────── */
 const snapJ=()=>JSON.stringify([plan().items,plan().hid||[]]), putJ=(p,j)=>{ [p.items,p.hid]=JSON.parse(j); };
@@ -244,7 +247,7 @@ const freshPre=(id,scale)=>{ const f=fromPreset(PRESETS.find(p=>p.id===id)); res
 // 이전 버전에서 덮어쓴 배치안: 고친 내용은 복사본으로 옮기고 원래 배치를 되살림
 function splitPre(p){ if(!isPre(p.id)||!p.updated) return null; const f=freshPre(p.id,p.scale), left=[...f.items]; const same=p.name===f.name&&p.items.length===left.length&&p.items.every(i=>{ const n=left.findIndex(q=>q.n===i.n&&q.r===i.r&&Math.hypot(q.x-i.x,q.z-i.z)<.04&&['w','d','h'].every(k=>Math.abs(q[k]-i[k])<2)&&q.c===i.c&&!q.lock===!i.lock); return n>=0&&left.splice(n,1); });
   return same?null:{...p,id:'e-'+p.id,base:p.id,name:p.name===f.name?p.name+' (수정)':p.name}; }
-function restorePre(){ const add=[]; plans=plans.map(p=>{ if(!isPre(p.id)) return p; const e=splitPre(p); if(e){ const o=plans.find(q=>q.id===e.id); if(!o) add.push(e); else if(o.updated<e.updated) Object.assign(o,e); if(curId===p.id) curId=e.id; } return freshPre(p.id,S()); }); plans.push(...add); }
+function restorePre(){ const add=[]; plans=plans.map(p=>{ if(!isPre(p.id)) return p; const e=splitPre(p); if(e){ const o=plans.find(q=>q.id===e.id); if(!o) add.push(e); else if(o.updated<e.updated) Object.assign(o,e); if(curId===p.id) curId=e.id; } return freshPre(p.id,S()); }); plans.push(...add); if(!opts.pv){ opts.pv=1; if(!plans.some(p=>p.id==='prev')) plans.splice(plans.findIndex(p=>p.id==='now')+1,0,freshPre('prev',S())); } }
 function commit(){ fork(); plan().updated=Date.now(); save(); refresh(); }
 function refresh(){ issues=check(plan().items); syncItems(); renderSide(); renderTray(); renderInsp(); $('#undo').disabled=!undoS.length; $('#redo').disabled=!redoS.length; $('#badge').textContent=issues.length||''; }
 function step(from,to){ const e=from.pop(); if(!e)return; const p=plans.find(p=>p.id===e[0]); if(!p) return step(from,to); curId=e[0]; to.push([curId,snapJ()]); putJ(p,e[1]); if(!selItem())sel=null; renderPlans(); commit(); }
@@ -276,7 +279,7 @@ const up=e=>{ ptrs.delete(e.pointerId); const tap=down&&e.type==='pointerup'&&Ma
   if(drag){ const d=drag; drag=null; orb.enabled=view==='3d'; pan2.enabled=view==='2d'; if(d.moved){ pushUndo(d.j); commit(); down=null; return; } }
   if(tap){ if(measuring){ setRay(e); const p=onPlane(); if(p){ if(measuring.length===2)measuring=[]; measuring.push([p.x,.02,p.z]); drawHelp(); draw(); } }
     else if(comparing) toast('비교 화면입니다. 편집하려면 비교를 끄세요');
-    else { const now=Date.now(); if(view==='walk'&&now-(up.t||0)<350){ setRay(e); const p=onPlane(); if(p&&inRoom(p.x/S(),p.z/S())&&p.distanceTo(walk.position)<9){ walk.position.x=p.x; walk.position.z=p.z; draw(); } } up.t=now; if(swapping) doSwap(down.hit?.id); else select(down.hit?.id||null); } } down=null; };
+    else { const now=Date.now(); if(view==='walk'&&now-(up.t||0)<350){ setRay(e); const p=onPlane(); if(p&&(inRoom(p.x/S(),p.z/S())||inCorridor(p.x/S(),p.z/S()))&&p.distanceTo(walk.position)<9){ walk.position.x=p.x; walk.position.z=p.z; draw(); } } up.t=now; if(swapping) doSwap(down.hit?.id); else select(down.hit?.id||null); } } down=null; };
 cv.addEventListener('pointerup',up); cv.addEventListener('pointercancel',up);
 
 const keys=new Set();
@@ -288,8 +291,11 @@ addEventListener('keydown',e=>{ if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName
 addEventListener('keyup',e=>keys.delete(e.code)); addEventListener('blur',()=>keys.clear());
 $$('#pad button').forEach(b=>{ b.addEventListener('pointerdown',e=>{ e.preventDefault(); keys.add(b.dataset.k); draw(); }); for(const t of['pointerup','pointerleave','pointercancel']) b.addEventListener(t,()=>keys.delete(b.dataset.k)); b.addEventListener('contextmenu',e=>e.preventDefault()); });
 function moveWalk(dt){ if(view!=='walk'||!keys.size)return; const K=(...a)=>a.some(k=>keys.has(k)); const f=(K('KeyW','ArrowUp')?1:0)-(K('KeyS','ArrowDown')?1:0), r=(K('KeyD')?1:0)-(K('KeyA')?1:0), t=(K('ArrowLeft','KeyQ')?1:0)-(K('ArrowRight','KeyE')?1:0); walk.rotation.y+=t*dt*1.8; const a=walk.rotation.y,v=1.9*dt; const nx=(-Math.sin(a)*f+Math.cos(a)*r)*v, nz=(-Math.cos(a)*f-Math.sin(a)*r)*v, R=.18, P=walk.position;
-  const ok=(x,z)=>!wallRects.some(q=>x>q.x0-R&&x<q.x1+R&&z>q.z0-R&&z<q.z1+R)&&inRoom(x/S(),z/S()); if(ok(P.x+nx,P.z)||!ok(P.x,P.z))P.x+=nx; if(ok(P.x,P.z+nz)||!ok(P.x,P.z))P.z+=nz; draw(); }
+  const out=(x,z)=>inCorridor(x/S(),z/S())||inRoom(x/S(),z/S()), ok=(x,z)=>inRoom(x/S(),z/S())?!wallRects.some(q=>x>q.x0-R&&x<q.x1+R&&z>q.z0-R&&z<q.z1+R):[[-R,-R],[R,-R],[R,R],[-R,R]].every(([a,b])=>out(x+a,z+b))&&inCorridor(x/S(),z/S()); if(ok(P.x+nx,P.z)||!ok(P.x,P.z))P.x+=nx; if(ok(P.x,P.z+nz)||!ok(P.x,P.z))P.z+=nz; draw(); }
 
+const JUMP={living:['거실',[930,930,2.2]],play:['확장 거실',[640,900,2.6]],kitchen:['주방',[985,560,0]],kid1:['아이방 1',[600,430,.2]],kid2:['아이방 2',[340,870,2.5]],main:['안방',[1450,800,3.6]],dress:['드레스룸',[1590,640,.35]],ward:['옷방',[1690,560,2.6]],safe:['대피실',[1590,335,.5]],foyer:['현관',[170,730,0]],out:['현관 밖',CORRIDOR.spots.out],lift:['엘리베이터 앞',CORRIDOR.spots.lift],car:['엘리베이터 안',CORRIDOR.spots.car]};
+$('#jump').innerHTML='<option value="">이동할 곳…</option>'+Object.entries(JUMP).map(([k,[n]])=>`<option value="${k}">${n}</option>`).join('');
+$('#jump').addEventListener('change',e=>{ const q=JUMP[e.target.value]; e.target.value=''; e.target.blur(); if(!q)return; const [x,z,a]=q[1]; walk.position.set(x*S(),opts.eye,z*S()); walk.rotation.set(-.12,a,0); draw(); });
 function findSpot(it,items,room,x,z,far=3.8,zn=null,kids=[],carry=()=>{}){ const me=[it,...kids], hit=()=>{ carry(); return check([...me,...items]).some(q=>me.includes(q.a)||me.includes(q.b)); }, r0=it.r; for(let r=0;r<far;r+=.2) for(const rot of [r0,(r0+90)%360]) for(let a=0;a<16;a++){ it.r=rot; it.x=x+Math.cos(a*.393)*r; it.z=z+Math.sin(a*.393)*r; if(inRoom(it.x/S(),it.z/S())===room&&(!zn||inZone(zn,it,S()))&&!hit()) return true; if(!r)break; } it.x=x; it.z=z; it.r=r0; carry(); return false; }
 function doSwap(id){ const a=plan().items.find(i=>i.id===swapping), b=plan().items.find(i=>i.id===id); swapping=null; $('#hint').textContent=HINT[view]; if(!a||!b||a===b) return toast('자리 바꾸기를 취소했습니다'); if(b.lock) return toast('고정된 가구와는 바꿀 수 없습니다'); pushUndo();
   const back=i=>[i.x-Math.sin(i.r*RAD)*i.d/200,i.z-Math.cos(i.r*RAD)*i.d/200,i.r], A=back(a),B=back(b), put=(i,[x,z,r])=>{ i.r=r; i.x=x+Math.sin(r*RAD)*i.d/200; i.z=z+Math.cos(r*RAD)*i.d/200; }; put(a,B); put(b,A); commit(); toast(`${a.n}와(과) ${b.n}의 자리를 바꿨습니다`); }
@@ -408,7 +414,7 @@ const occ=list=>{ const c={}; return list.map(i=>[i.n,c[i.n]=(c[i.n]??-1)+1]); }
 async function planLink(){ const p=plan(), b=isPre(p.base||p.id)?p.base||p.id:'now', f=freshPre(b,p.scale), key=occ(f.items), hs=new Set(p.hid||[]), left=new Set([...p.items,...hs]), hit=new Map();
   const near=(a,q)=>Math.hypot(a.x-q.x,a.z-q.z)<.002&&a.r===q.r; for(const exact of [1,0]) f.items.forEach((a,n)=>{ if(hit.has(n)) return; for(const q of left) if(q.n===a.n&&still(q)===still(a)&&(!exact||near(a,q))){ hit.set(n,q); left.delete(q); break; } });
   const mm=v=>Math.round(v*1000), m=[], d=[]; f.items.forEach((a,n)=>{ const q=hit.get(n); if(!q) d.push(key[n]); else if(!near(a,q)) m.push([...key[n],mm(q.x),mm(q.z),q.r]); });
-  const o={v:1,b,n:p.name,s:p.scale,m,d,a:[...left].map(q=>{ const {id,...i}=q; return {...i,x:mm(i.x),z:mm(i.z),...(hs.has(q)?{u:1}:{})}; })}; const u=key.filter((_,n)=>hs.has(hit.get(n))); if(u.length) o.u=u; // u: 숨긴 가구
+  const o={v:2,b,n:p.name,s:p.scale,m,d,a:[...left].map(q=>{ const {id,...i}=q; return {...i,x:mm(i.x),z:mm(i.z),...(hs.has(q)?{u:1}:{})}; })}; const u=key.filter((_,n)=>hs.has(hit.get(n))); if(u.length) o.u=u; // u: 숨긴 가구
   if(house.updated) o.h={scale:house.scale,height:house.height,floor:house.floor,wall:house.wall,accent:house.accent};
   const z=await squeeze(JSON.stringify(o),CompressionStream); return (/github\.io$|^localhost$/.test(location.hostname)?location.origin+location.pathname:SITE)+'#p='+btoa(String.fromCharCode(...z)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); }
 async function sendLink(){ let url; try{ url=await planLink(); }catch{ return toast('이 브라우저에서는 링크를 만들 수 없습니다. 설정 > 백업을 쓰세요'); }
@@ -418,7 +424,7 @@ async function sendLink(){ let url; try{ url=await planLink(); }catch{ return to
 const KINDS=new Set([...Object.values(CATALOG).flat().map(c=>c[0]),...PRESETS.flatMap(p=>p.items.map(i=>i.k))]);
 async function openLink(){ const c=location.hash.match(/^#p=([\w-]{10,40000})$/)?.[1]; if(!c) return; try{ history.replaceState(null,'',location.pathname+location.search); }catch{}
   try{ const o=JSON.parse(new TextDecoder().decode(await squeeze(Uint8Array.from(atob(c.replace(/-/g,'+').replace(/_/g,'/')),q=>q.charCodeAt(0)),DecompressionStream)));
-    const num=(v,a,b)=>{ if(!Number.isFinite(v)||v<a||v>b) throw 0; return v; }, hex=v=>{ if(!/^#[0-9a-f]{6}$/i.test(v)) throw 0; return v; }; if(o.v!==1||!isPre(o.b)||o.a.length>300) throw 0; num(o.s,.004,.02);
+    const num=(v,a,b)=>{ if(!Number.isFinite(v)||v<a||v>b) throw 0; return v; }, hex=v=>{ if(!/^#[0-9a-f]{6}$/i.test(v)) throw 0; return v; }; if(o.v===1&&o.b==='now') o.b='prev'; if(![1,2].includes(o.v)||!isPre(o.b)||o.a.length>300) throw 0; num(o.s,.004,.02);
     const f=freshPre(o.b,o.s), key=occ(f.items).map(k=>k.join('|')), at=q=>f.items[key.indexOf(q[0]+'|'+q[1])], gone=new Set(o.d.map(at)); let miss=o.d.some(q=>!at(q));
     for(const q of o.m){ const i=at(q); if(!i){ miss=true; continue; } i.x=num(q[2],-5e3,4e4)/1000; i.z=num(q[3],-5e3,4e4)/1000; i.r=num(q[4],-360,720); }
     const add=o.a.map(q=>{ if(!KINDS.has(q.k)) throw 0; const i={id:uid(),k:q.k,n:String(q.n).slice(0,60),x:num(q.x,-5e3,4e4)/1000,z:num(q.z,-5e3,4e4)/1000,r:num(q.r,-360,720),w:num(q.w,1,1500),d:num(q.d,1,1500),h:num(q.h,.1,400),c:hex(q.c)}; for(const [k,v] of Object.entries(q)) if(!(k in i)&&/^[a-zA-Z]{1,12}$/.test(k)){ if(typeof v==='number') i[k]=num(v,-400,k==='cols'||k==='rows'?20:400); else if(/^#[0-9a-f]{6}$/i.test(v)) i[k]=v; } return i; });
@@ -432,7 +438,7 @@ addEventListener('hashchange',openLink);
 
 /* ───────── 시작 ───────── */
 function render(){ wallVis(); renderer.render(scene,cam()); drawLabels(); }
-let last=performance.now(); function loop(t){ requestAnimationFrame(loop); const dt=Math.min(.05,(t-last)/1000); last=t; moveWalk(dt); if(view==='3d') orb.update(); if(need){ need=false; render(); } }
+let last=performance.now(); function loop(t){ requestAnimationFrame(loop); const dt=Math.min(.05,(t-last)/1000); last=t; moveWalk(dt); if(view==='walk'&&cor&&tickLift(cor,walk.position,dt)) draw(); if(view==='3d') orb.update(); if(need){ need=false; render(); } }
 buildHouse(); restorePre(); fit(); homeCam(); renderPlans(); setView('3d'); refresh(); renderSide(1); $('#status').textContent='이 기기에 저장됨';
 const stageObs=new ResizeObserver(fit); stageObs.observe(stage); requestAnimationFrame(loop); sync(); openLink();
 window.__sim={ check:()=>plans.map(p=>[p.name,check(p.items).map(q=>q.a.n+': '+q.t)]), setView, get walk(){return walk}, draw, area:()=>roomL.map(r=>r.t.replace('\n',' ')) };
