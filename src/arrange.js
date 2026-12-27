@@ -10,14 +10,15 @@ const ZONES = [
   { id:'dressz', name:'드레스룸·옷방', r:[1470,203,1798,692], manual:1 },
   { id:'safez', name:'대피실', r:[1470,203,1662,352], manual:1 },
   { id:'balcz', name:'발코니', r:[1262,1102,1590,1232], manual:1 },
-  { id:'hallz', name:'현관·복도', r:[57,482,785,815], not:[295,482,562,668], mid:[480,742], manual:1 },
+  { id:'outz', name:'현관 밖 (복도)', r:[-600,-260,290,551], view:[-100,320,300,560], mid:[170,430], manual:1 },
+  { id:'hallz', name:'현관·복도', r:[57,482,785,815], not:[[295,482,562,668],[57,482,290,551]], mid:[480,742], manual:1 },
   { id:'bathz', name:'욕실 (현관 쪽)', r:[295,482,562,668], manual:1 },
 ];
 const WALLKIND = ['bed','bedlow','bunk','loft','desk','deskhutch','shelf','lowcab','drawers','closet','piano','purifier','plant','toykit','frontshelf','night','vanity','hanger','homebar','fridge','kimchi','tower','washer','styler','aircon','robot','cart','basket','doll','tree','floorlamp','foldtable','bookpile','dresserdesk','mattress','beddings','roundboard','sidetable','rattan','shoerack','bookrow','locker','suitcase','clothrack','wardrobe'];
 const SEATKIND = ['pbench','chair','task','kchair','achair','high','ottoman'], DESKKIND = ['loft','desk','dresserdesk','deskhutch','ktable','table','otable','vanity'];
 const LOOSE = ['bookpile','backpack','mattress','beddings','rattan','toybin','toybox','stepstool']; // 쉽게 치울 수 있어 붙박이장 앞에 놓아도 되는 것
 const zoneRect = (z,s) => ({ x0:z.r[0]*s+(z.t?.[0]||0), z0:z.r[1]*s+(z.t?.[1]||0), x1:z.r[2]*s-(z.t?.[2]||0), z1:z.r[3]*s-(z.t?.[3]||0) });
-const inZone = (z,i,s) => i.x>z.r[0]*s&&i.x<z.r[2]*s&&i.z>z.r[1]*s&&i.z<z.r[3]*s&&!(z.not&&inZone({r:z.not},i,s));
+const inZone = (z,i,s) => i.x>z.r[0]*s&&i.x<z.r[2]*s&&i.z>z.r[1]*s&&i.z<z.r[3]*s&&!(z.not&&(Array.isArray(z.not[0])?z.not:[z.not]).some(r=>inZone({r},i,s)));
 const boxOf = i => { const q=Math.round(i.r/90)%2, w=(q?i.d:i.w)/200, d=(q?i.w:i.d)/200; return {x0:i.x-w,x1:i.x+w,z0:i.z-d,z1:i.z+d,y0:i.y||0,y1:(i.y||0)+i.h}; };
 const boxHit = (a,b,e=.02) => Math.min(a.x1,b.x1)-Math.max(a.x0,b.x0)>e && Math.min(a.z1,b.z1)-Math.max(a.z0,b.z0)>e;
 
@@ -33,7 +34,7 @@ async function suggest(zone, items, env, onProgress, n=4) {
     used.add(p); groups.push({p,kids}); }
   const moving=new Set(groups.flatMap(g=>[g.p,...g.kids.map(k=>k.c)]));
   if (!groups.length) return { groups:0, list:[] };
-  const fixed=items.filter(i=>!moving.has(i)&&!flat(i)&&i.k!=='walllamp').map(boxOf).filter(b=>boxHit(b,{x0:R.x0-1,x1:R.x1+1,z0:R.z0-1,z1:R.z1+1}));
+  const fixed=items.filter(i=>!moving.has(i)&&!flat(i)&&!['walllamp','apron','slippers','doorhook','wallpad'].includes(i.k)).map(boxOf).filter(b=>boxHit(b,{x0:R.x0-1,x1:R.x1+1,z0:R.z0-1,z1:R.z1+1}));
   const hard=[...env.walls,...env.doors,...(zone.clear||[]).map(c=>({x0:c[0]*s,z0:c[1]*s,x1:c[2]*s,z1:c[3]*s}))].map(r=>({...r,y0:0,y1:400}));
   // 붙박이장 앞 55cm는 문을 열 수 있게 비움
   for (const i of items) if (i.lock&&i.k==='closet') { const a=i.r*Math.PI/180, f=boxOf({...i,x:i.x+Math.sin(a)*(i.d/200+.275),z:i.z+Math.cos(a)*(i.d/200+.275),d:55}); f.hold=here.filter(q=>boxHit(boxOf(q),f)).map(q=>q.id); if (inZone(zone,i,s)) hard.push({...f,y0:0,y1:400,soft:1}); }

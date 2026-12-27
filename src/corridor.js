@@ -2,7 +2,9 @@
    층·호수, 광고·안내문 글씨, 다른 집 물건은 일부러 넣지 않음 */
 const CORRIDOR = {
   // 걸을 수 있는 바닥 [x0,z0,x1,z1]
-  floors:[[88,330,391,549],[-510,330,88,500],[-510,12,-200,330],[-510,500,-390,590],[-510,0,-364,12],[-600,-220,-364,0],[-352,-260,-200,0],[-333,0,-217,12],[-200,44,-170,166]],
+  floors:[[88,330,286,549],[-510,330,88,500],[-510,12,-200,330],[-510,500,-390,590],[-510,0,-364,12],[-600,-220,-364,0],[-352,-260,-200,0],[-333,0,-217,12],[-200,44,-170,166]],
+  // 가구가 넘어가면 안 되는 벽 (도면 px)
+  solids:[[-200,318,402,330],[285.5,330,391,475],[80,500,88,549],[-390,500,88,512],[-522,0,-510,590],[-522,590,-378,602],[-390,512,-378,590],[-200,166,-168,330],[-200,0,-168,44],[-171,44,-166,166],[-364,0,-333,12],[-217,0,-168,12],[-364,-260,-352,0],[-612,-220,-600,0],[-612,-232,-352,-220],[-600,0,-510,12],[-200,-260,-196,0]],
   links:[[120,540,222,562],[-333,-4,-217,16],[-204,44,-150,166]], car:[-156,18,8,192],
   spots:{ out:[165,480,.35], lift:[-330,250,-.75], car:[-20,105,1.571] },
 };
@@ -23,9 +25,9 @@ function makeCorridor(s,H){
   const dark=new T.MeshBasicMaterial({color:'#7b8186'});
   const wall=(x0,z0,x1,z1,o)=>{ const hz=x1-x0>z1-z0, p=(a,b,y0,y1)=>{ if(b-a<.5||y1-y0<.01)return; hz?box(full,wm,a,b,y0,y1,z0,z1):box(full,wm,x0,x1,y0,y1,a,b); if(y0<.01){ hz?box(full,skirt,a,b,-.05,.09,z0-1,z1+1):box(full,skirt,x0-1,x1+1,-.05,.09,a,b); hz?box(low,wm,a,b,-.05,.12,z0,z1):box(low,wm,x0,x1,-.05,.12,a,b); hz?box(plan,dark,a,b,2.6,2.61,z0,z1):box(plan,dark,x0,x1,2.6,2.61,a,b); } }, A=hz?x0:z0,B=hz?x1:z1; if(!o) return p(A,B,-.05,H); p(A,o[0],-.05,H); p(o[1],B,-.05,H); p(o[0],o[1],o[3],H); p(o[0],o[1],-.05,o[2]); };
   // 우리 집 앞
-  wall(88,549,120,550); wall(222,549,391,550); box(full,wm,120,222,2.1,H,548.6,550); wall(390,330,391,549); wall(80,500,88,549);
-  wall(-200,318,402,330,[232,330,1.35,1.9]);
-  { const g=new T.MeshPhysicalMaterial({color:'#dfeaf0',transparent:true,opacity:.35,roughness:.3}); box(full,g,232,330,1.35,1.9,323,324); for(const [a,b,c,d] of [[232,330,1.35,1.4],[232,330,1.85,1.9],[232,237,1.35,1.9],[325,330,1.35,1.9]]) box(full,cream,a,b,c,d,319,327); }
+  wall(88,549,120,550); wall(222,549,286,550); box(full,wm,120,222,2.1,H,548.6,550); wall(285.5,330,291,549); box(low,wm,291,391,-.05,.12,330,475); box(plan,dark,291,391,2.6,2.61,330,475); wall(80,500,88,549);
+  wall(-200,318,402,330,[178,266,1.35,1.9]);
+  { const g=new T.MeshPhysicalMaterial({color:'#dfeaf0',transparent:true,opacity:.35,roughness:.3}); box(full,g,178,266,1.35,1.9,323,324); for(const [a,b,c,d] of [[178,266,1.35,1.4],[178,266,1.85,1.9],[178,183,1.35,1.9],[261,266,1.35,1.9]]) box(full,cream,a,b,c,d,319,327); }
   wall(-390,500,88,512);
   // 엘리베이터 홀
   wall(-522,0,-510,590); wall(-522,590,-378,602); wall(-390,512,-378,590);
@@ -34,7 +36,7 @@ function makeCorridor(s,H){
   // 점검구 줄눈
   const Lx=(x,z0,z1,y0,y1)=>{ box(full,line,x,x+.5,y0,y0+.006,z0,z1); box(full,line,x,x+.5,y1,y1+.006,z0,z1); for(const z of[z0,z1]) box(full,line,x,x+.5,y0,y1,z-.35,z+.35); }, Lz=(z,x0,x1,y0,y1)=>{ box(full,line,x0,x1,y0,y0+.006,z,z+.5); box(full,line,x0,x1,y1,y1+.006,z,z+.5); for(const x of[x0,x1]) box(full,line,x-.35,x+.35,y0,y1,z,z+.5); };
   Lx(-510.1,120,210,.28,2.05); box(full,mat('#3a3c3f'),-510,-509,1.68,1.75,155,176); box(full,mat('#8d9193'),-510,-508.6,1.02,1.16,201,205); Lx(-510.1,25,75,.35,1.4); for(const z of[95,232]) box(full,line,-510,-508.8,0,H,z,z+3);
-  Lx(389.4,390,455,.3,1.2); Lx(389.4,390,455,1.2,H-.02); Lz(330,-190,-90,.1,2.1); box(full,mat('#dcd9d2'),-3,60,.35,1.2,330,332.5); for(let i=0;i<6;i++) box(full,mat('#c5c1b9'),2,55,.42+i*.09,.47+i*.09,332.5,333.4); box(full,black(),24,34,1.06,1.13,332.5,333.2); box(full,mat('#e2362a',{emissive:'#e2362a',emissiveIntensity:.8}),28,30,1.085,1.105,333.2,333.5);
+  Lx(285,385,450,.3,1.2); Lx(285,385,450,1.2,H-.02); box(full,line,284.8,285.5,0,H,476,477); Lz(330,-190,-90,.1,2.1); box(full,mat('#dcd9d2'),-3,60,.35,1.2,330,332.5); for(let i=0;i<6;i++) box(full,mat('#c5c1b9'),2,55,.42+i*.09,.47+i*.09,332.5,333.4); box(full,black(),24,34,1.06,1.13,332.5,333.2); box(full,mat('#e2362a',{emissive:'#e2362a',emissiveIntensity:.8}),28,30,1.085,1.105,333.2,333.5);
   // 소화전·경종 (엘리베이터 남쪽)
   Lx(-200.6,238,322,.12,1.25); Lx(-200.6,238,322,1.27,1.6); Lx(-200.6,238,322,1.62,H-.05); { const r=mat('#a8241f'),q=bar(full,r,.1,.05,-203,1.44,268,'x'), e=new T.Mesh(US,mat('#ff3a30',{emissive:'#ff2a20',emissiveIntensity:1})); e.scale.setScalar(.05); e.position.set(-203*s,1.47,295*s); full.add(e); }
   // 다른 집 문 두 곳 (번호 없음), 비상계단 문틀·유도등
@@ -65,11 +67,7 @@ function makeCorridor(s,H){
     for(const [k,z0,z1] of [[-1,44,105],[1,105,166]]){ const o=W(-171,-166,-.05,2.1,z0,z1,bronze); o.userData.z=o.position.z; o.userData.k=k; doors.push(o); } W(-172,-154,-.055,-.045,44,166,metal()); for(const z of[42,166]) W(-172,-166,-.05,2.12,z,z+2,cream); W(-172,-166,2.1,2.12,42,168,cream);
     W(-202,-200,.92,1.32,186,195,mat('#b9bcbe',{metalness:.6,roughness:.35})); W(-202.5,-202,1.13,1.3,187,194,black()); W(-202.8,-202.4,1.2,1.23,189,192,mat('#ff7a2a',{emissive:'#ff6a1a',emissiveIntensity:1})); W(-202.5,-202,1.06,1.11,188,193,mat('#1f5fb0'));
     const y=mat('#c98f3a'); for(const z of[72,106]){ box(base,y,-262,-229,-.05,-.04,z,z+33); for(let i=0;i<6;i++)for(let j=0;j<6;j++){ const o=new T.Mesh(US,y); o.scale.set(.014,.006,.014); o.position.set((-259+i*5.4)*s,-.04,(z+3+j*5.4)*s); base.add(o); } } }
-  for(const [x,z] of [[240,435],[-150,415],[-350,240],[-350,60],[-450,540],[-480,-100],[-276,-120]]){ const o=new T.Mesh(US,glow); o.scale.set(.13,.06,.13); o.position.set(x*s,H-.02,z*s); full.add(o); bar(full,cream,.17,.03,x,H-.015,z); }
-  // 우리 집 앞 물건
-  const put=(k,x,z,r,w,d,h,c,o={})=>{ const g=buildModel({k,w,d,h,c,...o}); g.position.set(x*s,-.05,z*s); g.rotation.y=r*Math.PI/180; base.add(g); };
-  put('bike',60,362,0,165,46,100,'#7fc0bd',{bask:'#26282b'}); put('bike',222,360,180,115,40,78,'#f2f1ee',{bask:'#f2f1ee'}); put('wirerack',361,356,270,46,50,92,'#eeeeec');
-  put('scooter',372,400,270,40,95,112,'#26282b'); put('scooter',368,436,270,30,62,78,'#3f8fd0'); put('scooter',368,470,270,30,62,78,'#e58aa8'); put('strollerf',368,525,270,46,34,78,'#4a3730');
+  for(const [x,z] of [[190,435],[-150,415],[-350,240],[-350,60],[-450,540],[-480,-100],[-276,-120]]){ const o=new T.Mesh(US,glow); o.scale.set(.13,.06,.13); o.position.set(x*s,H-.02,z*s); full.add(o); bar(full,cream,.17,.03,x,H-.015,z); }
   return {full,low,base,plan,doors,open:0,s};
 }
 // 가까이 가면 엘리베이터 문이 열림. 움직이는 중이면 true
