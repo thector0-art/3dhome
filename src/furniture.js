@@ -236,12 +236,27 @@ const OUT_NOW = [
   F('scooter','전동 킥보드',231,407,90,40,95,112,'#26282b',{y:-5}), F('scooter','파란 킥보드',252.5,446,90,30,58,78,'#3f8fd0',{y:-5}), F('scooter','분홍 킥보드',252.5,480,90,30,58,78,'#e58aa8',{y:-5}), F('strollerf','접이식 유모차',263,522.5,270,46,34,78,'#4a3730',{y:-5}),
 ];
 const home = [...FIXED, ...LIVING_FIXED, ...WARD_REAL, ...SAFE_REAL, ...OUT_NOW], base = [...home, ...MAIN_REAL], baseNow = [...home, ...MAIN_NOW];
+/* 최종 배치: 2026-12-27 저녁 사진 기준. 음료·장난감 같은 작은 물건은 빼고 가구 위주로 맞춤 */
+const drop=(L,...n)=>L.filter(i=>!n.includes(i.n));
+const KITCHEN_FIN = [ ...drop(KITCHEN_NOW,'태블릿·티슈·컵','검은 선물 상자','가죽 스툴 (책·바구니)').filter(i=>!(i.k==='high'&&i.x===828)), F('ottoman','가죽 스툴',1044,519,0,42,42,46,'#3a2f2c') ];
+const LIVING_FIN = [ ...drop(LIVING_NOW,'흰색 책장','꽃병·램프','주방놀이 (냉장고 포함)','블록 상자','장난감 통','블록 드럼통','장난감 상자','책 더미','스텝 스툴','걸음마 수레','곰돌이 유아 소파','유아 의자','검은 콘솔','그림책 줄','공기청정기','크리스마스 트리','빨간 붕붕카'),
+  F('basket','책 바구니',1232,846,270,36,30,28,'#d6bd94',{lid:1}), F('sidetable','검은 협탁 (TV 왼쪽)',1227,897,270,50,42,50,'#1f2022',{drawer:1}),
+  F('basket','수납 바구니',1230,1040,270,42,32,26,'#d6bd94',{lid:1}), F('sidetable','검은 협탁 (TV 오른쪽)',1227,1093,270,50,42,50,'#1f2022',{drawer:1}), F('purifier','공기청정기',1228,1147,270,40,36,100,'#f0f0ee'),
+  F('ridecar','빨간 붕붕카',812,768,90,52,86,62,'#c21f2f',{big:1}),
+  F('shelf','흰색 책장 2x2 (프린터)',702,1155.5,180,78,35,76,'#f7f6f3',{cols:2,rows:2,fill:1,printer:1}), F('toykit','장난감 냉장고',639,1156,180,34,34,105,'#5b5e63',{solo:1}),
+  F('shelf','낮은 흰색 수납함',585,1158,180,62,30,38,'#f7f6f3',{cols:2,rows:1,fill:1}), F('toybin','노란 뚜껑 통',531,1156,0,30,30,36,'#eebd1a'),
+];
+const MAIN_FIN = [ ...drop(MAIN_NOW,'책 더미'),
+  F('kchair','곰돌이 유아 소파',1649,844,270,45,42,52,'#a9d3cb',{bear:1}), F('kchair','분홍 흔들의자',1616,729,20,44,46,50,'#efbfa6',{rock:1}), F('frame','화이트보드',1667,731,270,50,3,38,'#f5f6f6',{board:1}),
+  F('toykit','주방놀이',1520,887,180,84,50,82,'#5f6266',{isl:1}), F('rug','바닥 매트',1437,1010,0,54,150,3,'#ebe6da'),
+];
+const FIN = [...home,...MAIN_FIN,...KITCHEN_FIN,...UTIL_NOW,...HALL_NOW,...LIVING_FIN,...KID1_NOW];
 const PRESETS = [
-  { id:'now', name:'현재 배치 (12/26 구조변경)', items:[...baseNow,...KITCHEN_NOW,...UTIL_NOW,...HALL_NOW,...LIVING_NOW,...KID1_NOW,...KID2_NOW] },
+  { id:'now', name:'현재 배치 (최종)', items:[...FIN,...KID2_NOW] },
   { id:'prev', name:'이전 배치 (처음 버전)', items:[...base,...KITCHEN_PREV,...UTIL_NOW,...HALL_NOW,...LIVING_PREV,...KID1_NOW,...KID2_NOW] },
   { id:'tidy', name:'정리된 배치 (2024)', items:[...base,...KITCHEN_TIDY,...UTIL_CLEAN,...HALL_TIDY,...LIVING_TIDY,...KID1_CLEAN,...KID2_CLEAN] },
   { id:'p-living', name:'제안 1 · 거실 놀이존 분리', items:[...base,...KITCHEN_PREV,...UTIL_NOW,...HALL_NOW,...livingNew,...KID1_NOW,...KID2_NOW] },
-  { id:'p-kids', name:'제안 2 · 둘째·셋째 방', items:[...baseNow,...KITCHEN_NOW,...UTIL_NOW,...HALL_NOW,...LIVING_NOW,...KID1_NOW,...kid2New] },
+  { id:'p-kids', name:'제안 2 · 둘째·셋째 방', items:[...FIN,...kid2New] },
   { id:'p-kitchen', name:'제안 3 · 식탁·창가 서재', items:[...base,...kitchenNew,...UTIL_NOW,...HALL_NOW,
       ...LIVING_PREV.filter(i=>!['낮은 테이블','유아 의자','유아 소파','큰 화분'].includes(i.n)),
       F('desk','창가 책상',1010,1144,0,180,60,74,'#c9a77b',{add:1}), F('monitor','모니터',1010,1156,180,55,20,48,'#22262a',{y:74}), F('task','사무용 의자',1010,1078,0,58,58,90,'#3c4248',{add:1}),

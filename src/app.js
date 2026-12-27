@@ -8,17 +8,17 @@ const clone = o => JSON.parse(JSON.stringify(o));
 const isLocalFile = location.protocol === 'file:' || location.hostname === 'localhost';
 const defaultHouse = () => ({ scale:HOUSE.scale, height:HOUSE.height, floor:'oak', wall:'#f7f5f1', accent:'#b9ac98', updated:0 });
 // 내부 저장 단위: 위치 m, 크기 cm
-const fromPreset = p => ({ id:p.id, name:p.name, scale:HOUSE.scale, v:11, updated:0, items:p.items.map(i=>({...i,id:uid(),x:i.x*HOUSE.scale,z:i.z*HOUSE.scale})) });
+const fromPreset = p => ({ id:p.id, name:p.name, scale:HOUSE.scale, v:12, updated:0, items:p.items.map(i=>({...i,id:uid(),x:i.x*HOUSE.scale,z:i.z*HOUSE.scale})) });
 let house = defaultHouse(), plans = PRESETS.map(fromPreset), curId = 'now', opts = { snap:true, walls:'auto', night:false, names:true, eye:1.6 };
 try { const s = JSON.parse(localStorage.getItem(KEY)); if (s?.plans?.length) { house = {...house,...s.house}; plans = s.plans; curId = s.cur; opts = {...opts,...s.opts}; } } catch {}
 const plan = () => plans.find(p=>p.id===curId) || plans[0];
 /* 저장된 배치안에 남은 옛 '추정' 안방 가구를 사진 기준 가구로 바꿈. 사용자가 옮긴 경우는 그대로 둠 */
-const VER = 11;
+const VER = 12;
 const swapItems=(p,olds,add)=>{ const k=p.scale||HOUSE.scale, hit=olds.map(([n,x,z,r])=>p.items.find(i=>i.n===n&&i.r===r&&Math.hypot(i.x/k-x,i.z/k-z)<14)); if(hit.some(i=>!i)) return false;
   const q=fromPreset({items:add}).items; q.forEach(i=>{ i.x*=k/HOUSE.scale; i.z*=k/HOUSE.scale; if(i.fx) i.w=Math.round(i.w*k/HOUSE.scale*10)/10; }); p.items=[...p.items.filter(i=>!hit.includes(i)),...q]; if(p.updated) p.updated=Date.now(); return true; };
 const rescaled=(add,p)=>{ const t={scale:p.scale,items:[]}; swapItems(t,[],add); return t.items; };
 // 구조를 바꾸기 전 배치를 고친 안이 '현재 배치'라는 이름으로 남지 않게 함
-const oldName=n=>n.replace('이전 배치 (12월 26일까지)','이전 배치 (처음 버전)').replace(/현재 배치(?: \(12\/26 구조변경\))?/,'이전 배치 (처음 버전)');
+const oldName=n=>n.replace('이전 배치 (12월 26일까지)','이전 배치 (처음 버전)').replace(/현재 배치(?: \((?:12\/26 구조변경|최종)\))?/,'이전 배치 (처음 버전)');
 function migrate(p) {
   if ((p.v||1)>=VER) return p; const k=p.scale||HOUSE.scale, old={'안방 침대 (추정)':[1390,965],'협탁 (추정)':[1294,825],'화장대 (추정)':[1504,470]};
   const mine=p.items.filter(i=>i.est&&old[i.n]), same=mine.length===3&&mine.every(i=>Math.hypot(i.x/k-old[i.n][0],i.z/k-old[i.n][1])<14&&i.r===90);
@@ -43,7 +43,7 @@ function migrate(p) {
   if ((p.v||1)<10&&['now','p-kids'].includes(p.base||p.id)&&[['월넛 낮은 책장',1637,898],['월넛 책장',1687,754],['책 더미',1688,829]].every(([n,x,z])=>p.items.some(i=>i.n===n&&Math.hypot(i.x/k-x,i.z/k-z)<3))) p.items.push(...rescaled(MAIN_LAMP,p)); // 안방 책장 사이 조명
   for (const i of p.items) if (i.n==='거울'&&Math.hypot(i.x/k-776,i.z/k-1176)<6) i.x=784*k;
   if(p.id==='e-now') p.base='prev'; // 맨 처음 버전에서 기본 배치를 직접 고친 안
-  if(!p.base&&p.id==='now'&&p.name==='현재 배치') p.name=PRESETS[0].name; if((p.base||p.id)==='prev') p.name=oldName(p.name);
+  if(!p.base&&p.id==='now'&&/^현재 배치( \(12\/26 구조변경\))?$/.test(p.name)) p.name=PRESETS[0].name; if((p.base||p.id)==='prev') p.name=oldName(p.name);
   p.v=VER; return p;
 }
 plans=plans.map(migrate);
@@ -369,7 +369,7 @@ function renderSide(force){ $$('[data-tab]').forEach(b=>b.setAttribute('aria-pre
     <h3>마감</h3><label>바닥<select id="floor">${Object.entries(FLOORS).filter(([k])=>!['deck','deckd','mat'].includes(k)).map(([k,f])=>`<option value="${k}" ${k===house.floor?'selected':''}>${f.name}</option>`).join('')}</select></label><div class="grid3" style="grid-template-columns:1fr 1fr"><label>벽 색<input id="wallc" type="color" value="${house.wall}"></label><label>TV 벽 색<input id="accc" type="color" value="${house.accent}"></label></div>
     <h3>화면</h3><label>3D 벽 표시<select id="walls">${[['auto','앞쪽 벽 자동 숨김'],['full','모두 표시'],['low','바닥 선만']].map(([k,n])=>`<option value="${k}" ${opts.walls===k?'selected':''}>${n}</option>`).join('')}</select></label><label>걸어보기 눈높이<select id="eye">${[[1.6,'어른 (160cm)'],[1.25,'초등학생 (125cm)'],[1,'유아 (100cm)']].map(([k,n])=>`<option value="${k}" ${+opts.eye===k?'selected':''}>${n}</option>`).join('')}</select></label>
     <label class="chk"><input id="night" type="checkbox" ${opts.night?'checked':''}>저녁 조명</label><label class="chk"><input id="snap" type="checkbox" ${opts.snap?'checked':''}>벽·가구에 자석처럼 붙이기</label><label class="chk"><input id="names" type="checkbox" ${opts.names?'checked':''}>이름 표시</label><div class="row"><button id="home">화면 처음 위치</button><button id="shot">화면 저장</button></div>
-    <h3>백업</h3><div class="row"><button id="exp">파일로 저장</button><button id="imp">파일 불러오기</button></div><input id="impf" type="file" accept=".json,application/json" hidden><p class="note" id="syncnote">${syncText}</p>`; }
+    ${appHTML()}<h3>백업</h3><div class="row"><button id="exp">파일로 저장</button><button id="imp">파일 불러오기</button></div><input id="impf" type="file" accept=".json,application/json" hidden><p class="note" id="syncnote">${syncText}</p>`; }
   P.scrollTop=same?top:0; }
 let search='', syncText='배치안은 이 기기에 자동 저장됩니다.';
 function renderInsp(){ const i=!comparing&&selItem(), E=$('#insp'); if(!i){ if(!E.hidden){E.hidden=true; fit();} return; } const was=E.hidden; E.hidden=false; const my=issues.filter(q=>q.a===i||q.b===i); const L=i.lock?'disabled':'';
@@ -385,7 +385,7 @@ $('#panel').addEventListener('click',async e=>{ const b=e.target.closest('button
   else if(b.id==='sendlk') sendLink();
   else if(b.id==='gobase'){ go(plan().base); renderSide(1); toast('기존 배치로 돌아왔습니다'); }
   else if(b.id==='cal-go'){ const v=+$('#cal').value; if(!(v>=450&&v<=950)) return toast('450~950cm 사이로 넣어 주세요'); const ns=(v/100+.73)/834; for(const p of plans){ rescale(p,ns); if(!isPre(p.id)) p.updated=Date.now(); } house.scale=ns; house.updated=Date.now(); undoS=[]; redoS=[]; buildHouse(); fit(); homeCam(); save(true); refresh(); renderSide(1); toast('집 크기를 실측값에 맞췄습니다'); }
-  else if(b.id==='home'){ homeCam(); draw(); } else if(b.id==='shot'){ render(); cv.toBlob(x=>saveFile(`우리집 ${plan().name}.png`,x)); } else if(b.id==='exp') saveFile('우리집 배치안.json',new Blob([JSON.stringify({app:KEY,house,plans,cur:curId})],{type:'application/json'})); else if(b.id==='imp') $('#impf').click(); });
+  else if(b.id==='home'){ homeCam(); draw(); } else if(b.id==='shot'){ render(); cv.toBlob(x=>saveFile(`우리집 ${plan().name}.png`,x)); } else if(b.id==='exp') saveFile('우리집 배치안.json',new Blob([JSON.stringify({app:KEY,house,plans,cur:curId})],{type:'application/json'})); else if(b.id==='imp') $('#impf').click(); else if(b.id==='inst') installApp(); });
 $('#panel').addEventListener('input',e=>{ if(e.target.id==='q'){ search=e.target.value.trim(); const p=e.target.selectionStart; renderSide(1); const q=$('#q'); q.focus(); q.setSelectionRange(p,p); } });
 $('#panel').addEventListener('change',e=>{ const t=e.target,v=t.value; const H=()=>{ house.updated=Date.now(); buildHouse(); setView(view); save(true); refresh(); }; switch(t.id){ case 'zone': zoneId=v; sug=null; focusZone(); renderSide(1); renderTray(); break; case 'cat': cat=v; search=''; renderSide(1); break; case 'ceil': house.height=clamp(+v/100||2.4,2,3.2); H(); break; case 'floor': house.floor=v; H(); break; case 'wallc': house.wall=v; H(); break; case 'accc': house.accent=v; H(); break; case 'walls': opts.walls=v; save(); draw(); break; case 'eye': opts.eye=+v; walk.position.y=+v; save(); draw(); break; case 'night': opts.night=t.checked; applyLight(); save(); draw(); break; case 'snap': opts.snap=t.checked; save(); break; case 'names': opts.names=t.checked; save(); draw(); break;
   case 'impf': t.files[0]?.text().then(x=>{ const o=JSON.parse(x); if(o.app!==KEY||!Array.isArray(o.plans)||!o.plans.length||!o.plans.every(p=>typeof p.id==='string'&&!p.id.includes('/')&&Array.isArray(p.items)&&[...p.items,...(p.hid||[])].every(i=>['x','z','r','w','d','h'].every(k=>Number.isFinite(i[k]))&&/^#[0-9a-f]{6}$/i.test(i.c)))) throw 0; o.plans.forEach(p=>p.updated=Date.now()); house={...defaultHouse(),...o.house,updated:Date.now()}; plans=o.plans.map(migrate); curId=plans.some(p=>p.id===o.cur)?o.cur:plans[0].id; sel=null; undoS=[]; redoS=[]; buildHouse(); restorePre(); setView(view); renderPlans(); save(true,true); refresh(); toast('배치안을 불러왔습니다'); }).catch(()=>toast('이 프로그램에서 저장한 파일이 아닙니다')); } });
@@ -456,12 +456,21 @@ async function openLink(){ const c=location.hash.match(/^#p=([\w-]{10,40000})$/)
   }catch{ toast('링크가 잘렸거나 열 수 없습니다. 다시 받아 주세요'); } }
 addEventListener('hashchange',openLink);
 
+/* ───────── 앱으로 설치 (웹 주소로 열었을 때만) ───────── */
+const canApp=location.hostname==='localhost'||/\.github\.io$/.test(location.hostname); let askInstall=null;
+const isApp=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+function appHTML(){ if(!canApp||isApp()) return ''; const ios=/iPhone|iPad/.test(navigator.userAgent)||(/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1), inapp=/KAKAOTALK|NAVER|Instagram|; wv\)/i.test(navigator.userAgent);
+  return `<h3>앱으로 설치</h3>${askInstall?'<div class="row"><button id="inst" class="main">앱 설치</button></div><p class="note">설치하면 아이콘으로 열고, 인터넷이 없어도 쓸 수 있습니다.</p>':`<p class="note">${inapp?'카카오톡 같은 앱 안에서는 설치되지 않습니다. 메뉴에서 다른 브라우저로 열기를 누르세요.':ios?'Safari 아래쪽 공유 버튼을 누르고 홈 화면에 추가를 고르세요.':'브라우저 메뉴에서 앱 설치 또는 홈 화면에 추가를 고르세요.'}</p>`}`; }
+async function installApp(){ const e=askInstall; if(!e) return; askInstall=null; e.prompt(); const r=await e.userChoice; toast(r.outcome==='accepted'?'앱을 설치했습니다':'설치를 취소했습니다'); renderSide(1); }
+if(canApp){ const l=document.createElement('link'); l.rel='manifest'; l.href='manifest.webmanifest'; const a=document.createElement('link'); a.rel='apple-touch-icon'; a.href='icon-192.png'; document.head.append(l,a);
+  addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); askInstall=e; if(tab==='set') renderSide(1); }); addEventListener('appinstalled',()=>{ askInstall=null; if(tab==='set') renderSide(1); }); navigator.serviceWorker?.register('sw.js').catch(()=>{}); }
+
 /* ───────── 시작 ───────── */
 function render(){ wallVis(); renderer.render(scene,cam()); drawLabels(); }
 let last=performance.now(); function loop(t){ requestAnimationFrame(loop); const dt=Math.min(.05,(t-last)/1000); last=t; moveWalk(dt); if(view==='walk'&&cor&&tickLift(cor,walk.position,dt)) draw(); if(view==='3d') orb.update(); if(need){ need=false; render(); } }
 buildHouse(); restorePre();
-{ const was=curId, first=opts.pv!==2; opts.pv=2; if(first||isPre(curId)||!plans.some(p=>p.id===curId)) curId='now'; // 열 때는 현재 배치부터. 직접 고친 안을 보던 중이면 그 안을 이어서 엶
-  if(first&&was!=='now') setTimeout(()=>toast('구조를 바꾼 현재 배치를 열었습니다. 전에 고친 안은 목록에 그대로 있습니다')); }
+{ const was=curId, first=opts.pv!==3; opts.pv=3; if(first||isPre(curId)||!plans.some(p=>p.id===curId)) curId='now'; // 열 때는 현재 배치부터. 직접 고친 안을 보던 중이면 그 안을 이어서 엶
+  if(first&&was!=='now') setTimeout(()=>toast('최종 배치를 열었습니다. 전에 고친 안은 목록에 그대로 있습니다')); }
 fit(); homeCam(); renderPlans(); setView('3d'); refresh(); renderSide(1); $('#status').textContent='이 기기에 저장됨';
 const stageObs=new ResizeObserver(fit); stageObs.observe(stage); requestAnimationFrame(loop); sync(); openLink();
 window.__sim={ check:()=>plans.map(p=>[p.name,check(p.items).map(q=>q.a.n+': '+q.t)]), setView, get walk(){return walk}, draw, area:()=>roomL.map(r=>r.t.replace('\n',' ')) };
