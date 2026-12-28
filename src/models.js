@@ -336,6 +336,8 @@ function buildModel(it) {
     floorlamp(){ C(w*.35,.02,0,0,0,c); C(.012,h-.2,0,.02,0,c); C(w/2,.25,0,h-.27,0,mat('#fbf6ea',{emissive:'#ffe3ae',emissiveIntensity:.5,side:T.DoubleSide}),w*.32); },
     plant(){ const ph=Math.min(.35,h*.3); C(w*.24,ph,0,0,0,'#d8d2c6',w*.3); C(.015,h*.5,0,ph,0,'#6b5640'); for(let i=0;i<16;i++){ const a=i*2.4,r=w*.32*Math.sqrt((i%8+1)/8),y=ph+(h-ph)*(.35+.6*((i*5)%16)/16); S(w*.16,Math.cos(a)*r,y-w*.1,Math.sin(a)*r,i%2?c:shade(c,.82),.6);} },
     tree(){ C(.03,.2,0,0,0,'#6b4a30'); for(let i=0;i<4;i++){ const r=w/2*(1-i*.21); add(new T.ConeGeometry(r,h*.36,18),mat(c),0,h*(.28+i*.19),0);} for(let i=0;i<22;i++){ const t=i/22,a=i*2.4,r=w/2*(1-t)*.9+.02; S(.018,Math.cos(a)*r,h*(.16+t*.76),Math.sin(a)*r,mat(i%3?'#ffd98a':'#d23b3b',{emissive:i%3?'#ffc04d':'#600',emissiveIntensity:.8})); } },
+    // 사진 그대로: 오려 낸 상품 사진을 실제 크기로 세우고, 바닥에 차지하는 자리를 표시
+    photo(){ if(!/^data:image\//.test(it.img||'')) return B(w,h,d,0,0,0,c); const o=add(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:photoTex(it.img),transparent:true,alphaTest:.35,side:T.DoubleSide,toneMapped:false}),0,h/2,0); o.userData.photo=1; const f=add(new T.PlaneGeometry(w,d),new T.MeshBasicMaterial({color:c,transparent:true,opacity:.35,depthWrite:false}),0,.006,0); f.rotation.x=-Math.PI/2; f.castShadow=false; },
     part(){ B(w,h,d,0,0,0,c); }, box(){ B(w,h,d,0,0,0,c); },
     curtain(){ const n=Math.round(w/.09); for(let i=0;i<n;i++) C(d/2,h-.03,-w/2+w*(i+.5)/n,0,0,mat(c,{roughness:1})); B(w,.03,.03,0,h-.03,0,'#b8b2a6'); },
     tub(){ if(it.real){ const X=w/2,F=d/2, m=metal(), r=.075, bot=mat(shade(c,.97)); // 가운데가 비어 있는 욕조
@@ -358,6 +360,8 @@ function buildModel(it) {
   return g;
 }
 let _wood, _mir;
+const _photos=new Map(); // 같은 사진은 한 번만 올림
+function photoTex(u){ let t=_photos.get(u); if(!t){ t=new T.TextureLoader().load(u,()=>window.__redraw?.()); t.colorSpace=T.SRGBColorSpace; _photos.set(u,t); } return t; }
 function mirrorMat(){ return _mir ||= new T.MeshStandardMaterial({color:'#dfe8ec',metalness:.95,roughness:.08}); }
 let _space; // 남색 우주 무늬 누빔 패드
 function spaceTex(){ return _space ||= (()=>{ const t=canvasTex(1024,(x,q)=>{ x.fillStyle='#43527c'; x.fillRect(0,0,q,q); x.strokeStyle='rgba(24,32,60,.16)'; x.lineWidth=3; for(let i=-16;i<32;i++) for(const s of[-1,1]){ x.beginPath(); x.moveTo(i*64,0); x.lineTo(i*64+s*q,q); x.stroke(); }
