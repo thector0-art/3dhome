@@ -14,7 +14,7 @@
   <h1>우리집 3D</h1>
   <div class="plans"><select id="plan-select" aria-label="배치안 선택"></select><button id="plan-menu" aria-label="배치안 관리" aria-expanded="false">관리</button></div>
   <div class="seg" role="group" aria-label="보기 방식"><button data-view="2d">도면</button><button data-view="3d">3D</button><button data-view="walk">걸어보기</button></div>
-  <div class="acts"><button id="undo" title="되돌리기 (Ctrl+Z)">되돌리기</button><button id="redo" title="다시 하기 (Ctrl+Y)">다시</button><button id="measure" title="두 점을 찍어 거리 재기">줄자</button><button id="compare" title="현재 배치와 번갈아 보기">현재와 비교</button></div>
+  <div class="acts"><button id="undo" title="되돌리기 (Ctrl+Z)">되돌리기</button><button id="redo" title="다시 하기 (Ctrl+Y)">다시</button><button id="vwbtn" title="투시 방식과 카메라 시점 바꾸기">3D 시점</button><button id="lxbtn" title="시간대별 햇빛과 밤 조명 보기">햇빛·조명</button><button id="measure" title="두 점을 찍어 거리 재기">줄자</button><button id="compare" title="현재 배치와 번갈아 보기">현재와 비교</button></div>
   <span id="status" role="status"></span>
 </header>
 <main>
@@ -22,10 +22,12 @@
     <nav class="tabs"><button data-tab="move">배치</button><button data-tab="add">추가</button><button data-tab="list">목록</button><button data-tab="check">점검<i id="badge"></i></button><button data-tab="set">설정</button><button id="side-close" aria-label="패널 닫기">닫기</button></nav>
     <div id="panel"></div>
   </aside>
+  <aside id="vw" aria-label="3D 시점" hidden></aside>
   <div id="stage"><p id="load">3D 화면을 준비하고 있습니다…</p><div id="labels"></div>
     <select id="jump" aria-label="이동할 곳" hidden></select>
     <div id="pad" hidden><button data-k="KeyW" aria-label="앞으로">↑</button><button data-k="KeyA" aria-label="왼쪽">←</button><button data-k="KeyS" aria-label="뒤로">↓</button><button data-k="KeyD" aria-label="오른쪽">→</button></div>
     <p id="hint"></p>
+    <div id="lx" role="region" aria-label="햇빛과 조명" hidden></div>
   </div>
   <div id="tray" class="mob-only" role="group" aria-label="숨긴 가구" hidden></div>
   <aside id="insp" hidden></aside>
@@ -41,6 +43,8 @@
 <script src="corridor.js"></script>
 <script src="arrange.js"></script>
 <script src="shop.js"></script>
+<script src="light.js"></script>
+<script src="view3d.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

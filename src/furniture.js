@@ -183,7 +183,7 @@ const MAIN_REAL = [
   F('lowcab','수납 박스 3개',1287,1038,90,94,28,32,'#cfc0a2',{y:190}), F('purifier','안방 공기청정기',1291,961,90,33,34,75,'#f0f0ee'),
   F('desk','안방 책상',1305,871,90,118,60,74,'#7d5c4a'), F('monitor','안방 모니터',1290,868,90,55,20,45,'#22262a',{y:74}), F('chair','책상 의자',1365,871,270,48,50,80,'#8a5f3c'),
   F('ridecar','붕붕카',1395,1040,270,40,70,45,'#b3202c'), F('fan','실링팬',1500,900,0,130,130,30,'#f4f4f2',{y:208}), F('frame','액자',1702,762,270,95,4,65,'#33241d',{y:140}),
-  F('dressbuilt','드레스룸 화장대',1502,443,90,155,45,230,'#efebe3',FIX), F('hanger','드레스룸 행거',1587,384,0,105,40,175,'#e8e8e6'), F('dryrack','빨래 건조대',1600,590,0,60,55,100,'#d9a9b5'),
+  F('dressbuilt','드레스룸 화장대',1502,443,90,155,45,230,'#efebe3',FIX), F('hanger','드레스룸 행거',1587,384,0,105,40,175,'#e8e8e6'),
   F('shelf','발코니 선반 (서류)',1286,1167,90,90,28,205,'#e4d8c4',{cols:1,rows:4,fill:1}), F('shelf','발코니 벽 선반',1563,1167,270,90,28,90,'#d9c6a5',{y:115,cols:1,rows:2}),
   F('bike','어린이 자전거',1475,1172,0,130,42,80,'#c62f35'),
 ];
@@ -197,7 +197,7 @@ const MAIN_NOW = [ ...MAIN_LAMP,
   F('bed','퀸 침대 (월넛)',1586,1005,270,155,210,95,'#7a5645'), F('bed','패브릭 침대 (가드)',1338,975,0,120,210,75,'#4c514e',{guard:1,bare:1,duvet:'#3a4260',sheet:'#c9dbe6'}),
   F('shelf','월넛 낮은 책장',1637,898,180,120,30,120,'#6d4c3d',{cols:2,rows:3,fill:1}), F('shelf','월넛 책장',1687,754,270,96,30,190,'#6d4c3d',{cols:2,rows:5,fill:1}), F('lowcab','수납 박스 3개',1688,754,270,94,28,32,'#cfc0a2',{y:190}),
   F('bookrow','책 더미',1688,829,270,34,26,48,'#e8e4da',{pile:1}), F('curtain','드레스룸 커튼',1595,690,0,80,12,232,'#f4f5f5'), F('purifier','안방 공기청정기',1412,716,0,36,34,75,'#f0f0ee'), F('frame','기대 둔 액자',1330,851,180,60,4,72,'#3a2a22'),
-  ...MAIN_REAL.filter(i=>/실링팬|드레스룸|빨래|발코니|자전거/.test(i.n)), F('suitcase','노란 캐리어',1493,552,90,34,24,52,'#e3c62c'),
+  ...MAIN_REAL.filter(i=>/실링팬|드레스룸|발코니|자전거/.test(i.n)), F('suitcase','노란 캐리어',1493,552,90,34,24,52,'#e3c62c'),
 ];
 const kid2New = [ ...KID2_FIX,
   F('bedlow','둘째 침대',177,1126,90,90,195,45,'#dcc39c',{add:1}), F('bedlow','셋째 침대',177,1025,90,90,195,45,'#e9d3d0',{add:1}),
@@ -262,3 +262,20 @@ const PRESETS = [
       F('desk','창가 책상',1010,1144,0,180,60,74,'#c9a77b',{add:1}), F('monitor','모니터',1010,1156,180,55,20,48,'#22262a',{y:74}), F('task','사무용 의자',1010,1078,0,58,58,90,'#3c4248',{add:1}),
       ...KID1_NOW,...KID2_NOW] },
 ];
+
+/* 가구 위 소품을 따로 떼어 냄: 가구에 표시(deco 등)가 있으면 그 위에 놓을 소품 목록을 만듦.
+   [모양, 이름, 옆으로(m), 앞으로(m), 높이(cm), 가로, 깊이, 높이, 색]. 위치 단위는 m */
+const PROPS = i => { const w=i.w/100, d=i.d/100, h=i.h;
+  if(i.k==='drawers'&&i.deco) return [['pic','작은 액자',-w*.33,-d*.36,h,22,3,17,'#b58a5c'],['gboxes','유리 상자',.065,-.04,h,30,13,16,'#dfe5e8'],['bottles','병·소품',-.09,.05,h,34,8,20,'#f7f7f5'],['flower','꽃병',w*.33,.02,h,36,24,46,'#5f7564']];
+  if(i.k==='purifier'&&i.deco) return [['twigs','가지 꽃병',-w*.18,0,h,34,22,48,'#6f8a58'],['cone','초록 장식',w*.2,.02,h,10,10,15,'#2f7a45']];
+  if(i.k==='table'&&i.oval&&i.deco) return [['tray','나무 쟁반',w*.08,.04,h,26,20,4,'#c9a77b'],['tissue','티슈 상자',w*.26,.02,h,20,9,10,'#a48cc4']];
+  if(i.k==='shelf'&&i.printer) return [['printer','프린터',i.printer*w*.22,0,h,Math.round(w*52),Math.round(d*90),14,'#1f2124']];
+  if(i.k==='shelf'&&i.blocks) return [['blocks','블록 장난감',0,0,h,68,14,14,'#5aa34a']];
+  if(i.k==='stepstool'&&i.soap) return [['soap','손세정제',0,-d*.18,h,16,16,17,'#f7f6f3']];
+  if(i.k==='sidetable'&&i.fill) return [['tissue','둥근 상자',-w*.2,0,h,24,18,14,'#dfe3e6'],['box','흰색 상자',w*.12,0,h,10,8,20,'#f3f1ee']];
+  if(i.k==='bed'&&i.guard&&i.toys) return [['bears','인형들',-w*.03,-d/2+.11,h,120,16,24,'#a9774c']];
+  if(i.k==='bed'&&i.guard&&!i.bare) return [['books','침대 머리맡 책',-w*.35+.1,-d/2+.11,h,24,15,20,'#3f6f9d']];
+  if(i.k==='desk'&&i.ped) return [['box','공책',w*.02,d*.2,h,12,20,2,'#eef0f1'],['desklamp','책상 스탠드',-w*.2,-.05,h,14,34,35,'#26282b'],['tissue','작은 상자',-w*.36,-.08,h,20,14,7,'#cfe3ef']];
+  if(i.k==='dressbuilt') return [['drawerbox','화장대 위 서랍함',w*.27,-.01,78,42,32,62,'#f7f5f0'],['clothes','화장대 위 옷 바구니',-w*.32,0,78,36,32,36,'#f1efea'],['folded','화장대 위 접은 옷',-w*.06,0,78,28,27,24,'#5c6654'],['box','선반 위 상자',w*.16,-.03,144,34,20,9,'#e9eef0'],['box','선반 위 바구니',-w*.28,-.03,144,26,18,8,'#cbb58f'],['bins','화장대 아래 수납함',w*.22,0,0,50,38,53,'#ddd6c8'],['box','화장대 아래 가방',-w*.3,0,0,40,3,50,'#e6e3a6']];
+  return []; };
+function splitProps(items,id){ const out=[]; for(const i of items){ out.push(i); if(i.sp) continue; const L=PROPS(i); if(!L.length) continue; i.sp=1; const a=(i.r||0)*Math.PI/180; for(const [v,n,x,z,y,w,d,h,c] of L) out.push({id:id(),k:'prop',v,n,x:i.x+x*Math.cos(a)+z*Math.sin(a),z:i.z-x*Math.sin(a)+z*Math.cos(a),y,r:i.r||0,w,d,h,c}); } return out; }
