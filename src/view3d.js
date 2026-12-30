@@ -9,7 +9,7 @@ const VW = (() => {
   const S=()=>X.opts.vw, V=v=>new T.Vector3(...v), clampN=(v,a,b)=>Math.min(b,Math.max(a,v));
   const tan=f=>Math.tan(f*RD/2), flatLens=()=>S().mode==='p1'||S().mode==='p2';
   function sph(){ const p=X.persp.position, t=X.orb.target, d=p.clone().sub(t), L=d.length()||1; return {az:Math.atan2(d.x,d.z),el:Math.asin(clampN(d.y/L,-1,1)),L}; }
-  function pose(az,el,L,t){ if(t) X.orb.target.copy(t); const q=X.orb.target; el=clampN(el,.02,flatLens()?58*RD:Math.PI/2-.002); X.persp.position.set(q.x+Math.sin(az)*Math.cos(el)*L,q.y+Math.sin(el)*L,q.z+Math.cos(az)*Math.cos(el)*L); X.orb.update(); X.draw(); }
+  function pose(az,el,L,t){ if(t) X.orb.target.copy(t); const q=X.orb.target; el=clampN(el,.02,flatLens()?58*RD:Math.PI/2-.002); X.persp.position.set(q.x+Math.sin(az)*Math.cos(el)*L,q.y+Math.sin(el)*L,q.z+Math.cos(az)*Math.cos(el)*L); X.orb.update(); X.moved?.(); X.draw(); }
   /* 지금 그릴 때 쓸 카메라 */
   function cam(){ const P=X.persp, m=S().mode, {L}=sph(), near=Math.max(.05,L*.015); if(Math.abs(P.near-near)>near*.2||P.far!==400){ P.near=near; P.far=400; P.updateProjectionMatrix(); }
     if(m==='free'||m==='p3') return P; const t=X.orb.target, h=L*tan(P.fov);
@@ -26,7 +26,7 @@ const VW = (() => {
   function goRoom(r,az,el){ const v=roomView(r), s=sph(); focus={x:v.t.x,z:v.t.z,r:Math.max(r.x1-r.x0,r.z1-r.z0)/2}; pose(az??s.az,el??clampN(s.el,30*RD,50*RD),v.L,v.t); }
   function goItem(i){ const s=sph(); focus={x:i.x,z:i.z,r:Math.max(i.w,i.d)/200}; pose(s.az,s.el,Math.max(i.w,i.d,i.h,60)/100*1.25/tan(S().fov),V([i.x,(i.y||0)/100+i.h/200,i.z])); }
   function goPoint(p){ const s=sph(); focus={x:p.x,z:p.z,r:1.2}; pose(s.az,s.el,Math.max(1.5,s.L*.6),V([p.x,Math.min(p.y,1.4),p.z])); }
-  function spot(k){ const w=whole(), R=X.rooms(), r=k==='living'||k==='kitchen'?R.find(r=>r.type===k):null; if(r) goRoom(r,.45,40*RD); else if(k==='living'||k==='kitchen') return toast('이 집에는 그 공간이 없습니다'); else { focus=null; if(k==='top'&&flatLens()||k==='plan'&&flatLens()){ S().mode='p3'; limits(); } const [az,el]={plan:[0,68],left:[-45*RD,36],right:[45*RD,36],front:[0,14],back:[Math.PI,14],top:[0,89.9]}[k]; pose(az,el*RD,w.L*(k==='front'||k==='back'?.92:1),w.t); } panel(); }
+  function spot(k){ const w=whole(), R=X.rooms(), r=k==='living'||k==='kitchen'?R.find(r=>r.type===k):null; if(r) goRoom(r,.45,40*RD); else if(k==='living'||k==='kitchen') return toast('이 집에는 그 공간이 없습니다'); else { focus=null; if(k==='top'&&flatLens()||k==='plan'&&flatLens()){ S().mode='p3'; limits(); } if((k==='plan'||k==='top')&&X.full?.(k==='top'?89.5:68)) return panel(); const [az,el]={plan:[0,68],left:[-45*RD,36],right:[45*RD,36],front:[0,14],back:[Math.PI,14],top:[0,89.9]}[k]; pose(az,el*RD,w.L*(k==='front'||k==='back'?.92:1),w.t); } panel(); }
   function height(h){ const t=X.orb.target, s=sph(), dy=h-t.y; pose(s.az,Math.asin(clampN(dy/Math.max(s.L,Math.abs(dy)+.01),-1,1)),Math.max(s.L,Math.abs(dy)*1.02)); }
   const level=k=>{ const s=sph(); pose(s.az,{hi:62,mid:35,lo:9}[k]*RD,s.L); panel(); };
   /* 가까이 볼 때 카메라와 보는 곳 사이를 막는 안쪽 벽은 낮춰서 보이게 함 */

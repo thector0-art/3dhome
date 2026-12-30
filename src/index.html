@@ -15,20 +15,21 @@
 <header class="tb">
   <button id="gohome" class="home" aria-label="첫 화면으로" data-ic="home"><span>첫 화면</span></button><h1>우리집 3D</h1>
   <div class="plans"><select id="plan-select" aria-label="배치안 선택"></select><button id="plan-menu" aria-label="배치안 관리" aria-expanded="false" data-ic="dots"><span>관리</span></button></div>
-  <div class="seg" role="group" aria-label="보기 방식"><button data-view="2d">도면</button><button data-view="3d">3D</button><button data-view="walk">걸어보기</button></div>
+  <div class="seg" role="group" aria-label="보기 방식"><button data-view="2d">도면</button><button data-view="3d">3D</button><button data-view="walk" aria-label="걸어보기"><i>걸어보기</i><b class="mob-only">걷기</b></button></div>
   <div class="hist"><button id="undo" title="되돌리기 (Ctrl+Z)" aria-label="되돌리기" data-ic="undo"><span>되돌리기</span></button><button id="redo" title="다시 하기 (Ctrl+Y)" aria-label="다시" data-ic="redo"><span>다시</span></button></div>
-  <div class="tools"><button id="vwbtn" title="투시 방식과 카메라 시점 바꾸기" aria-label="3D 시점" data-ic="cube"><span>시점</span></button><button id="lxbtn" title="시간대별 햇빛과 밤 조명 보기" aria-label="햇빛·조명" data-ic="sun"><span>햇빛</span></button><button id="measure" title="두 점을 찍어 거리 재기" aria-label="줄자" data-ic="rule"><span>줄자</span></button><button id="compare" title="현재 배치와 번갈아 보기" aria-label="현재와 비교" data-ic="swap"><span>비교</span></button></div>
+  <div class="tools"><button id="vwbtn" title="투시 방식과 카메라 시점 바꾸기" aria-label="3D 시점" data-ic="cube"><span>시점</span></button><button id="lxbtn" title="시간대별 햇빛과 밤 조명 보기" aria-label="햇빛·조명" data-ic="sun"><span>햇빛</span></button><button id="measure" title="두 점을 찍어 거리 재기" aria-label="줄자" data-ic="rule"><span>줄자</span></button><button id="compare" title="현재 배치와 번갈아 보기" aria-label="현재와 비교" data-ic="swap"><span>비교</span></button><button id="tturn" class="mob-only" title="집을 가로나 세로로 돌려 보기" aria-label="집 돌리기" data-ic="turn"><span>돌리기</span></button><button id="tfold" class="mob-only" aria-expanded="false" data-ic="tool"><span>도구</span></button><button id="tbig" class="mob-only" title="메뉴를 숨기고 집만 크게 보기" aria-label="크게 보기" data-ic="big"><span>크게</span></button></div>
   <span id="status" role="status"></span>
 </header>
 <main>
   <aside id="side">
-    <nav class="tabs"><button data-tab="move">배치</button><button data-tab="add">추가</button><button data-tab="list">목록</button><button data-tab="check">점검<i id="badge"></i></button><button data-tab="set">설정</button><button id="side-close" aria-label="패널 닫기">닫기</button></nav>
+    <nav class="tabs"><button data-tab="move">배치</button><button data-tab="add">추가</button><button data-tab="list">목록</button><button data-tab="check">점검<i id="badge"></i></button><button data-tab="set">설정</button><b id="side-t" class="mob-only"></b><button id="side-grow" class="mob-only">크게</button><button id="side-close" aria-label="패널 닫기">닫기</button></nav>
     <div id="panel"></div>
   </aside>
   <aside id="vw" aria-label="3D 시점" hidden></aside>
   <div id="stage"><p id="load">3D 화면을 준비하고 있습니다…</p><div id="labels"></div>
     <select id="jump" aria-label="이동할 곳" hidden></select>
     <div id="pad" hidden><button data-k="KeyW" aria-label="앞으로">↑</button><button data-k="KeyA" aria-label="왼쪽">←</button><button data-k="KeyS" aria-label="뒤로">↓</button><button data-k="KeyD" aria-label="오른쪽">→</button></div>
+    <button id="bigx" class="mob-only" data-ic="small"><span>메뉴 보기</span></button>
     <p id="hint"></p>
     <div id="rcard" class="mob-only"><button id="rcgo"><img alt=""><span><b></b><small></small></span></button><button id="rcsug" class="main">추천 배치</button></div>
     <div id="lx" role="region" aria-label="햇빛과 조명" hidden></div>
@@ -56,6 +57,7 @@
 <script src="skin.js"></script>
 <script src="light.js"></script>
 <script src="view3d.js"></script>
+<script src="phone.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
