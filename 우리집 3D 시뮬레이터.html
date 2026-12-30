@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" data-tone="orange">
 <head>
 <meta charset="utf-8">
 <title>우리집 3D 시뮬레이터</title>
@@ -98,14 +98,75 @@ label.chk{display:flex;gap:8px;align-items:center;margin:10px 0;color:var(--ink)
 #vw{width:264px;flex:none;border-right:1px solid var(--line);background:#fff;overflow:auto;padding:12px}#vw[hidden]{display:none}#vw .lxh b{flex:1;font-size:16px}#vw h3{margin:12px 0 0;font-size:14px}#vw .note{margin:4px 0}#vw input[type=range]{width:100%;padding:0;border:0;height:34px;min-height:34px;accent-color:var(--acc);touch-action:pan-x}#vw select{min-width:0;flex:1 1 120px}#vw .row>button{white-space:normal;min-width:0}#vw .lxp button[aria-pressed=true],#lx .lxp button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
 @media(max-width:900px){#vw{order:1;width:auto;max-height:44%;padding:10px 12px;border-right:0;border-top:1px solid var(--line)}#vw button{min-height:38px}main:has(#vw:not([hidden])) #hint{display:none}main:has(#insp:not([hidden])) #vw{display:none}main:has(#vw:not([hidden])) #lx{max-height:80%}}
 @media(max-width:1560px){#status{display:none}}#hname{max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* 첫 화면 */
+#labels b.dim:not(.bad){background:#0d6b5e}
+body:not(.home) #start,body.home>:is(.tb,#mob),body.home :is(#side,#insp,#vw,#tray,#labels,#hint,#rcard,#lx,#pad,#jump){display:none!important}
+#start{padding:20px 20px calc(18px + env(safe-area-inset-bottom,0px));overflow:auto}#start h2{font-size:17px;margin:18px 2px 10px;letter-spacing:-.02em}
+.sttop{position:absolute;left:26px;top:34px;z-index:3}.sttop h1{display:block;font-size:38px;font-weight:800;letter-spacing:-.035em;line-height:1.1}.sttop select{width:auto;max-width:min(300px,calc(100vw - 52px));margin-top:10px;border-color:transparent;border-radius:21px;background:#ffffffd9;font-weight:600;padding:0 14px}
+#st-rooms{display:flex;gap:10px;overflow-x:auto;margin:0 -20px;padding:0 20px 4px;scrollbar-width:none}#st-rooms button{flex:none;width:138px;padding:0;border:0;background:none;text-align:left}#st-rooms img{display:block;width:138px;height:103px;object-fit:cover;border-radius:16px;background:var(--fill)}#st-rooms span{display:block;font-size:15px;font-weight:600;margin:6px 2px 0}
+@media(max-width:900px){.sttop{left:24px;right:20px;top:26px;display:flex;align-items:center;gap:14px}.sttop h1{flex:none;font-size:34px}.sttop select{margin:0 0 0 auto;min-width:0}}
+@media(min-width:901px){body.home{flex-direction:row}body.home main{padding:0}body.home #stage{border-radius:0;box-shadow:none}#start{width:460px;border-radius:28px 0 0 28px;padding:44px 32px;display:flex;flex-direction:column;justify-content:center}.sttop{left:48px;top:44px}#st-rooms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0;padding:0;overflow:visible}#st-rooms button{width:auto;min-width:0}#st-rooms img{width:100%;height:auto;aspect-ratio:4/3}}
+</style>
+<style>/* 화면 꾸밈 (두 앱이 같은 파일을 씁니다). style.css 다음에 읽습니다 */
+:root{--ink:#16233f;--sub:#56647f;--line:#dde5f1;--fill:#f0f4fb;--acc:#2f5fe0;--soft:#e6eeff;--lift:0 4px 16px #16233f1f}
+:root[data-tone=orange]{--ink:#35220f;--sub:#75604c;--line:#efe2d4;--fill:#fbf4ec;--acc:#c4560f;--soft:#ffeddc;--lift:0 4px 16px #5a2f1224}
+#sky{position:fixed;inset:0;width:100%;height:100%;z-index:-1}
+body{background:none}
+.ic{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+[data-ic]{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+[data-ic=dots] .ic{stroke-width:3}
+button,select,input{border-radius:12px}button:hover{background:var(--soft)}button[aria-pressed=true]:hover,button.main:hover{background:var(--acc);filter:brightness(1.06)}
+.item[aria-pressed=true],.card[aria-pressed=true],#apbar{background:var(--soft)}.card{border-radius:14px}
+.tb{border:0;padding:12px 16px}.tb h1{font-size:20px;font-weight:800;letter-spacing:-.03em}
+.tb button,.tb select{border-color:transparent;background:#ffffffd9}.tb button:hover{background:#fff}.tb button[aria-pressed=true]{background:var(--ink);color:#fff}
+.tb .seg{background:#ffffffb8;border-radius:21px;padding:3px}.tb .seg button{border-radius:18px!important;margin:0;background:none;font-weight:600;padding:0 16px}.tb .seg button[aria-pressed=true]{background:var(--ink)}
+.hist,.tools{display:flex;gap:6px}.hist{margin-left:auto}.hist span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+#plan-menu span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+.tabs button[aria-pressed=true]{background:none}
+#stage{background:none}#lx,#pop{border:0;border-radius:20px;box-shadow:0 12px 40px #0003}#toast{border-radius:20px;background:var(--ink)}
+#hint{border-radius:14px;background:#ffffffe0;color:var(--ink)}#hint.tip{animation:tip .6s 7s both}@keyframes tip{to{opacity:0;visibility:hidden}}
+#jump,#pad button{border-color:transparent;box-shadow:var(--lift)}
+#rcard{position:absolute;left:12px;right:12px;bottom:12px;z-index:2;display:flex;gap:8px;align-items:center;padding:9px;border-radius:20px;background:#fff;box-shadow:var(--lift)}
+#rcgo{flex:1;display:flex;gap:12px;align-items:center;border:0;background:none;padding:0;min-height:52px;text-align:left}#rcgo img{width:66px;height:52px;object-fit:cover;border-radius:13px;background:var(--fill)}#rcgo b,#rcgo small{display:block}#rcgo b{font-size:17px;overflow:hidden;text-overflow:ellipsis}#rcgo small{color:var(--sub);font-size:14px}#rcsug{border-radius:21px;font-weight:600;padding:0 16px}
+@media(min-width:901px){
+ main{padding:0 14px 14px;gap:12px}#side,#insp,#vw{border:0;border-radius:20px;background:#fff;box-shadow:var(--lift)}#side{overflow:hidden}#stage{border-radius:20px;box-shadow:var(--lift)}
+}
+@media(min-width:901px) and (max-width:1400px){.tools span{display:none}.tools button{padding:0 11px}}
+@media(max-width:900px){
+ .tb{position:absolute;z-index:4;left:0;right:0;top:0;padding:10px 12px;pointer-events:none;gap:8px}.tb>*,.tb button{pointer-events:auto}.tools,.hist{pointer-events:none!important}
+ .tb button,.tb .plans select{box-shadow:var(--lift);border-radius:22px;min-height:44px;background:#fffffff0}.tb .home span{display:none}.tb .home,.tb #plan-menu,.hist button{width:44px;padding:0;flex:none}
+ .tb .plans{flex:1 1 calc(100% - 60px);width:auto}.tb .plans select{font-weight:600;padding:0 14px}
+ .tb .seg{background:#fffffff0;border-radius:22px;box-shadow:var(--lift);padding:3px}.tb .seg button{box-shadow:none;background:none;min-height:38px;padding:0 15px;font-size:15px}
+ .tools{position:absolute;right:12px;top:118px;flex-direction:column}.tools button{width:54px;min-height:54px;padding:0;border-radius:17px!important;flex-direction:column;gap:1px;font-size:12px;font-weight:600}
+ body:has(#side.open,#lx:not([hidden]),#insp:not([hidden]),#pop:not([hidden])) .tools{display:none}
+ .tools button:disabled{display:none}
+ body[data-v="2d"] .tools{position:fixed;top:auto;bottom:calc(70px + env(safe-area-inset-bottom,0px));flex-direction:row}body[data-v="2d"]:has(#side.open,#lx:not([hidden]),#insp:not([hidden]),#vw:not([hidden]),#tray:not([hidden])) .tools{display:none}
+ main>#lx{position:static;order:1;width:auto;max-height:46%;border-radius:24px 24px 0 0;box-shadow:0 -8px 24px #0001;padding:12px 14px}
+ #jump{top:118px;left:12px;border-radius:22px}#stage:has(#lx:not([hidden])) #pad{top:118px}
+ #side{border-radius:24px 24px 0 0;border:0;overflow:hidden}#insp,#vw{border:0;border-radius:24px 24px 0 0;box-shadow:0 -8px 24px #0001}#tray{border:0}
+ #mob{background:#fff;border:0}#mob button{flex-direction:column;gap:2px;min-height:58px;font-size:13px;font-weight:600;color:var(--sub);background:none}#mob button[aria-pressed=true]{color:var(--acc);background:none}
+ #toast{top:122px;width:max-content}
+ body:not([data-v="3d"]) #rcard,main:has(#side.open,#lx:not([hidden]),#insp:not([hidden]),#vw:not([hidden]),#tray:not([hidden])) #rcard,body:has(#measure[aria-pressed=true],#compare[aria-pressed=true]) #rcard{display:none}
+ #stage:has(#rcard) #hint{bottom:92px}body[data-v="2d"] #stage #hint{bottom:80px}body[data-v="walk"] #stage #hint,body:has(#measure[aria-pressed=true],#compare[aria-pressed=true]) #stage #hint{bottom:12px}
+}
+@media(max-width:480px){.tb .seg button{padding:0 13px}}
+@media(max-width:359px){.tb .seg button{padding:0 9px}}
+/* 첫 화면에서 함께 쓰는 모양 */
+.sheet{background:#fff;border-radius:28px 28px 0 0}
+.go{min-width:0;display:flex;justify-content:flex-start;gap:14px;width:100%;min-height:76px;padding:12px 20px;border:0;border-radius:20px;background:var(--acc);color:#fff;text-align:left;white-space:normal}.go:hover,.go[aria-expanded=true]{background:var(--acc);filter:brightness(1.06)}.go .ic{width:26px;height:26px}.go b,.go small{display:block}.go b{font-size:19px;letter-spacing:-.02em}.go small{font-size:14px}
+.tri{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:12px 0 0}.tri button{flex-direction:column;gap:5px;min-height:72px;padding:6px 2px;border:0;background:none;font-size:15px;font-weight:600}.tri .ic{color:var(--acc);width:25px;height:25px}.tri button:hover,.tri [aria-expanded=true]{background:var(--soft)}
+@media(prefers-reduced-motion:reduce){#hint.tip{animation-duration:.01s}}
 </style>
 </head>
 <body>
-<header>
-  <h1>우리집 3D</h1>
-  <div class="plans"><select id="plan-select" aria-label="배치안 선택"></select><button id="plan-menu" aria-label="배치안 관리" aria-expanded="false">관리</button></div>
+<canvas id="sky" aria-hidden="true"></canvas>
+<header class="tb">
+  <button id="gohome" class="home" aria-label="첫 화면으로" data-ic="home"><span>첫 화면</span></button><h1>우리집 3D</h1>
+  <div class="plans"><select id="plan-select" aria-label="배치안 선택"></select><button id="plan-menu" aria-label="배치안 관리" aria-expanded="false" data-ic="dots"><span>관리</span></button></div>
   <div class="seg" role="group" aria-label="보기 방식"><button data-view="2d">도면</button><button data-view="3d">3D</button><button data-view="walk">걸어보기</button></div>
-  <div class="acts"><button id="undo" title="되돌리기 (Ctrl+Z)">되돌리기</button><button id="redo" title="다시 하기 (Ctrl+Y)">다시</button><button id="vwbtn" title="투시 방식과 카메라 시점 바꾸기">3D 시점</button><button id="lxbtn" title="시간대별 햇빛과 밤 조명 보기">햇빛·조명</button><button id="measure" title="두 점을 찍어 거리 재기">줄자</button><button id="compare" title="현재 배치와 번갈아 보기">현재와 비교</button></div>
+  <div class="hist"><button id="undo" title="되돌리기 (Ctrl+Z)" aria-label="되돌리기" data-ic="undo"><span>되돌리기</span></button><button id="redo" title="다시 하기 (Ctrl+Y)" aria-label="다시" data-ic="redo"><span>다시</span></button></div>
+  <div class="tools"><button id="vwbtn" title="투시 방식과 카메라 시점 바꾸기" aria-label="3D 시점" data-ic="cube"><span>시점</span></button><button id="lxbtn" title="시간대별 햇빛과 밤 조명 보기" aria-label="햇빛·조명" data-ic="sun"><span>햇빛</span></button><button id="measure" title="두 점을 찍어 거리 재기" aria-label="줄자" data-ic="rule"><span>줄자</span></button><button id="compare" title="현재 배치와 번갈아 보기" aria-label="현재와 비교" data-ic="swap"><span>비교</span></button></div>
   <span id="status" role="status"></span>
 </header>
 <main>
@@ -118,12 +179,19 @@ label.chk{display:flex;gap:8px;align-items:center;margin:10px 0;color:var(--ink)
     <select id="jump" aria-label="이동할 곳" hidden></select>
     <div id="pad" hidden><button data-k="KeyW" aria-label="앞으로">↑</button><button data-k="KeyA" aria-label="왼쪽">←</button><button data-k="KeyS" aria-label="뒤로">↓</button><button data-k="KeyD" aria-label="오른쪽">→</button></div>
     <p id="hint"></p>
+    <div id="rcard" class="mob-only"><button id="rcgo"><img alt=""><span><b></b><small></small></span></button><button id="rcsug" class="main">추천 배치</button></div>
     <div id="lx" role="region" aria-label="햇빛과 조명" hidden></div>
   </div>
   <div id="tray" class="mob-only" role="group" aria-label="숨긴 가구" hidden></div>
   <aside id="insp" hidden></aside>
 </main>
-<nav id="mob"><button data-tab="move">배치</button><button data-tab="add">추가</button><button data-tab="list">목록</button><button data-tab="check">점검</button><button data-tab="set">설정</button></nav>
+<section id="start" class="sheet" aria-label="첫 화면">
+  <div class="sttop"><h1>우리집</h1><select id="st-plan" aria-label="배치안 선택"></select></div>
+  <button id="st-go" class="go" data-ic="move"><span><b>이어서 배치하기</b><small></small></span></button>
+  <h2>방 들어가 보기</h2><div id="st-rooms"></div>
+  <div class="tri"><button data-st="plan" data-ic="plan"><span>도면 보기</span></button><button data-st="sun" data-ic="sun"><span>햇빛·조명</span></button><button data-st="add" data-ic="add"><span>가구 추가</span></button></div>
+</section>
+<nav id="mob"><button data-tab="move" data-ic="move">배치</button><button data-tab="add" data-ic="add">추가</button><button data-tab="list" data-ic="list">목록</button><button data-tab="check" data-ic="check">점검</button><button data-tab="set" data-ic="set">설정</button></nav>
 <div id="pop" hidden></div>
 <div id="toast" role="alert" hidden></div>
 <script>var THREE_BUNDLE=(()=>{var pu=Object.defineProperty;var Hg=Object.getOwnPropertyDescriptor;var Wg=Object.getOwnPropertyNames;var Xg=Object.prototype.hasOwnProperty;var qg=(s,t)=>{for(var e in t)pu(s,e,{get:t[e],enumerable:!0})},Yg=(s,t,e,n)=>{if(t&&typeof t=="object"||typeof t=="function")for(let i of Wg(t))!Xg.call(s,i)&&i!==e&&pu(s,i,{get:()=>t[i],enumerable:!(n=Hg(t,i))||n.enumerable});return s};var Zg=s=>Yg(pu({},"__esModule",{value:!0}),s);var qS={};qg(qS,{ACESFilmicToneMapping:()=>Oh,AddEquation:()=>Gi,AddOperation:()=>Nd,AdditiveAnimationBlendMode:()=>Zh,AdditiveBlending:()=>Ch,AgXToneMapping:()=>zh,AlphaFormat:()=>qh,AlwaysCompare:()=>$h,AlwaysDepth:()=>Ma,AlwaysStencilFunc:()=>Vd,AmbientLight:()=>So,AnimationAction:()=>Do,AnimationClip:()=>zi,AnimationLoader:()=>Hc,AnimationMixer:()=>nh,AnimationObjectGroup:()=>eh,AnimationUtils:()=>Gc,ArcCurve:()=>Ha,ArrayCamera:()=>Co,ArrowHelper:()=>bh,AttachedBindMode:()=>Sc,Audio:()=>Io,AudioAnalyser:()=>th,AudioContext:()=>Br,AudioListener:()=>jc,AudioLoader:()=>Kc,AxesHelper:()=>Th,BackSide:()=>He,BasicDepthPacking:()=>zd,BasicShadowMap:()=>Jp,BatchedMesh:()=>Ua,BezierInterpolant:()=>_o,Bone:()=>pr,BooleanKeyframeTrack:()=>ti,Box2:()=>No,Box3:()=>Oe,Box3Helper:()=>Mh,BoxGeometry:()=>bn,BoxHelper:()=>yh,BufferAttribute:()=>me,BufferGeometry:()=>Zt,BufferGeometryLoader:()=>Ro,ByteType:()=>Gh,Cache:()=>On,Camera:()=>Ss,CameraHelper:()=>vh,CanvasTexture:()=>zc,CapsuleGeometry:()=>za,CatmullRomCurve3:()=>Wa,CineonToneMapping:()=>Fh,CircleGeometry:()=>ka,ClampToEdgeWrapping:()=>sn,Clock:()=>lh,Color:()=>bt,ColorKeyframeTrack:()=>Dr,ColorManagement:()=>ne,Compatibility:()=>Om,CompressedArrayTexture:()=>Oc,CompressedCubeTexture:()=>Bc,CompressedTexture:()=>ps,CompressedTextureLoader:()=>Wc,ConeGeometry:()=>yr,ConstantAlphaFactor:()=>Id,ConstantColorFactor:()=>Cd,Controls:()=>zr,CubeCamera:()=>Es,CubeDepthTexture:()=>_r,CubeReflectionMapping:()=>An,CubeRefractionMapping:()=>ni,CubeTexture:()=>Fi,CubeTextureLoader:()=>Xc,CubicBezierCurve:()=>Mr,CubicBezierCurve3:()=>Xa,CubicInterpolant:()=>mo,CullFaceBack:()=>Rh,CullFaceFront:()=>fd,CullFaceFrontBack:()=>Zp,CullFaceNone:()=>dd,Curve:()=>fn,CurvePath:()=>Ya,CustomBlending:()=>md,CustomToneMapping:()=>Bh,CylinderGeometry:()=>vr,Cylindrical:()=>ch,Data3DTexture:()=>ls,DataArrayTexture:()=>os,DataTexture:()=>rn,DataTextureLoader:()=>qc,DataUtils:()=>Ah,DecrementStencilOp:()=>pm,DecrementWrapStencilOp:()=>gm,DefaultLoadingManager:()=>tf,DepthFormat:()=>Bn,DepthStencilFormat:()=>Wn,DepthTexture:()=>Qn,DetachedBindMode:()=>Ud,DirectionalLight:()=>Mo,DirectionalLightHelper:()=>xh,DiscreteInterpolant:()=>go,DodecahedronGeometry:()=>Va,DoubleSide:()=>Gn,DstAlphaFactor:()=>Td,DstColorFactor:()=>Ad,DynamicCopyUsage:()=>Im,DynamicDrawUsage:()=>Em,DynamicReadUsage:()=>Rm,EdgesGeometry:()=>Ga,EllipseCurve:()=>ms,EqualCompare:()=>Wd,EqualDepth:()=>ba,EqualStencilFunc:()=>ym,EquirectangularReflectionMapping:()=>Cs,EquirectangularRefractionMapping:()=>Ps,Euler:()=>Sn,EventDispatcher:()=>dn,ExternalTexture:()=>xr,ExtrudeGeometry:()=>$a,FileLoader:()=>En,Float16BufferAttribute:()=>Lc,Float32BufferAttribute:()=>Et,FloatType:()=>Xe,Fog:()=>Pa,FogExp2:()=>Ca,FramebufferTexture:()=>Fc,FrontSide:()=>Si,Frustum:()=>jn,FrustumArray:()=>mr,GLBufferAttribute:()=>ah,GLSL1:()=>Dm,GLSL3:()=>jh,GreaterCompare:()=>Xd,GreaterDepth:()=>Ea,GreaterEqualCompare:()=>Kh,GreaterEqualDepth:()=>Ta,GreaterEqualStencilFunc:()=>Tm,GreaterStencilFunc:()=>Sm,GridHelper:()=>gh,Group:()=>pi,HTMLTexture:()=>kc,HalfFloatType:()=>wn,HemisphereLight:()=>vo,HemisphereLightHelper:()=>mh,IcosahedronGeometry:()=>ja,ImageBitmapLoader:()=>Jc,ImageLoader:()=>ki,ImageUtils:()=>Ra,IncrementStencilOp:()=>fm,IncrementWrapStencilOp:()=>mm,InstancedBufferAttribute:()=>gi,InstancedBufferGeometry:()=>Ao,InstancedInterleavedBuffer:()=>wo,InstancedMesh:()=>fs,Int16BufferAttribute:()=>Pc,Int32BufferAttribute:()=>Ic,Int8BufferAttribute:()=>wc,IntType:()=>Oo,InterleavedBuffer:()=>ds,InterleavedBufferAttribute:()=>Ui,Interpolant:()=>vi,InterpolateBezier:()=>bc,InterpolateDiscrete:()=>sr,InterpolateLinear:()=>wa,InterpolateSmooth:()=>ma,InterpolationSamplingMode:()=>Fm,InterpolationSamplingType:()=>Um,InvertStencilOp:()=>_m,KeepStencilOp:()=>ga,KeyframeTrack:()=>on,LOD:()=>La,LatheGeometry:()=>Qa,Layers:()=>cs,LessCompare:()=>Hd,LessDepth:()=>Sa,LessEqualCompare:()=>Jh,LessEqualDepth:()=>rs,LessEqualStencilFunc:()=>Mm,LessStencilFunc:()=>vm,Light:()=>Vn,LightProbe:()=>To,LightShadow:()=>Ms,Line:()=>kn,Line3:()=>uh,LineBasicMaterial:()=>Ge,LineCurve:()=>Sr,LineCurve3:()=>qa,LineDashedMaterial:()=>po,LineLoop:()=>Fa,LineSegments:()=>xn,LinearFilter:()=>Se,LinearInterpolant:()=>Lr,LinearMipMapLinearFilter:()=>tm,LinearMipMapNearestFilter:()=>Qp,LinearMipmapLinearFilter:()=>ii,LinearMipmapNearestFilter:()=>Vh,LinearSRGBColorSpace:()=>ar,LinearToneMapping:()=>Nh,LinearTransfer:()=>or,Loader:()=>qe,LoaderUtils:()=>Or,LoadingManager:()=>Ur,LoopOnce:()=>Fd,LoopPingPong:()=>Bd,LoopRepeat:()=>Od,MOUSE:()=>yi,Material:()=>Ne,MaterialBlending:()=>Kp,MaterialLoader:()=>Eo,MathUtils:()=>tu,Matrix2:()=>hh,Matrix3:()=>Xt,Matrix4:()=>Wt,MaxEquation:()=>vd,Mesh:()=>pe,MeshBasicMaterial:()=>$n,MeshDepthMaterial:()=>Pr,MeshDistanceMaterial:()=>Ir,MeshLambertMaterial:()=>xs,MeshMatcapMaterial:()=>fo,MeshNormalMaterial:()=>uo,MeshPhongMaterial:()=>co,MeshPhysicalMaterial:()=>lo,MeshStandardMaterial:()=>xi,MeshToonMaterial:()=>ho,MinEquation:()=>xd,MirroredRepeatWrapping:()=>ir,MixOperation:()=>Dd,MultiplyBlending:()=>Ih,MultiplyOperation:()=>Vr,NearestFilter:()=>xe,NearestMipMapLinearFilter:()=>jp,NearestMipMapNearestFilter:()=>$p,NearestMipmapLinearFilter:()=>Fo,NearestMipmapNearestFilter:()=>Gr,NeutralToneMapping:()=>kh,NeverCompare:()=>Gd,NeverDepth:()=>ya,NeverStencilFunc:()=>xm,NoBlending:()=>Vi,NoColorSpace:()=>ri,NoNormalPacking:()=>lm,NoToneMapping:()=>Hn,NormalAnimationBlendMode:()=>vl,NormalBlending:()=>Rs,NormalGAPacking:()=>hm,NormalRGPacking:()=>cm,NotEqualCompare:()=>qd,NotEqualDepth:()=>Aa,NotEqualStencilFunc:()=>bm,NumberKeyframeTrack:()=>vs,Object3D:()=>ce,ObjectLoader:()=>Zc,ObjectSpaceNormalMap:()=>kd,OctahedronGeometry:()=>wr,OneFactor:()=>Md,OneMinusConstantAlphaFactor:()=>Ld,OneMinusConstantColorFactor:()=>Pd,OneMinusDstAlphaFactor:()=>Ed,OneMinusDstColorFactor:()=>wd,OneMinusSrcAlphaFactor:()=>Dh,OneMinusSrcColorFactor:()=>bd,OrbitControls:()=>cu,OrthographicCamera:()=>Ts,PCFShadowMap:()=>kr,PCFSoftShadowMap:()=>pd,PMREMGenerator:()=>Tl,Path:()=>Oi,PerspectiveCamera:()=>Fe,Plane:()=>hn,PlaneGeometry:()=>_s,PlaneHelper:()=>Sh,PointLight:()=>bs,PointLightHelper:()=>ph,Points:()=>Oa,PointsMaterial:()=>gr,PolarGridHelper:()=>_h,PolyhedronGeometry:()=>_i,PositionalAudio:()=>Qc,PropertyBinding:()=>fe,PropertyMixer:()=>Lo,QuadraticBezierCurve:()=>br,QuadraticBezierCurve3:()=>Tr,Quaternion:()=>Ce,QuaternionKeyframeTrack:()=>ys,QuaternionLinearInterpolant:()=>xo,R11_EAC_Format:()=>Ko,RED_GREEN_RGTC2_Format:()=>Jr,RED_RGTC1_Format:()=>gl,REVISION:()=>ud,RG11_EAC_Format:()=>Zr,RGBADepthPacking:()=>rm,RGBAFormat:()=>an,RGBAIntegerFormat:()=>Go,RGBA_ASTC_10x10_Format:()=>hl,RGBA_ASTC_10x5_Format:()=>ol,RGBA_ASTC_10x6_Format:()=>ll,RGBA_ASTC_10x8_Format:()=>cl,RGBA_ASTC_12x10_Format:()=>ul,RGBA_ASTC_12x12_Format:()=>dl,RGBA_ASTC_4x4_Format:()=>Qo,RGBA_ASTC_5x4_Format:()=>tl,RGBA_ASTC_5x5_Format:()=>el,RGBA_ASTC_6x5_Format:()=>nl,RGBA_ASTC_6x6_Format:()=>il,RGBA_ASTC_8x5_Format:()=>sl,RGBA_ASTC_8x6_Format:()=>rl,RGBA_ASTC_8x8_Format:()=>al,RGBA_BPTC_Format:()=>fl,RGBA_ETC2_EAC_Format:()=>Jo,RGBA_PVRTC_2BPPV1_Format:()=>qo,RGBA_PVRTC_4BPPV1_Format:()=>Xo,RGBA_S3TC_DXT1_Format:()=>Xr,RGBA_S3TC_DXT3_Format:()=>qr,RGBA_S3TC_DXT5_Format:()=>Yr,RGBDepthPacking:()=>am,RGBFormat:()=>Yh,RGBIntegerFormat:()=>em,RGB_BPTC_SIGNED_Format:()=>pl,RGB_BPTC_UNSIGNED_Format:()=>ml,RGB_ETC1_Format:()=>Yo,RGB_ETC2_Format:()=>Zo,RGB_PVRTC_2BPPV1_Format:()=>Wo,RGB_PVRTC_4BPPV1_Format:()=>Ho,RGB_S3TC_DXT1_Format:()=>Wr,RGDepthPacking:()=>om,RGFormat:()=>bi,RGIntegerFormat:()=>Vo,RawShaderMaterial:()=>Cr,Ray:()=>zn,Raycaster:()=>oh,RectAreaLight:()=>bo,RedFormat:()=>ko,RedIntegerFormat:()=>Hr,ReinhardToneMapping:()=>Uh,RenderObjectRefreshType:()=>Bm,RenderTarget:()=>hr,RenderTarget3D:()=>ih,RepeatWrapping:()=>nr,ReplaceStencilOp:()=>dm,ReverseSubtractEquation:()=>_d,RingGeometry:()=>to,RoomEnvironment:()=>hu,RoundedBoxGeometry:()=>uu,SIGNED_R11_EAC_Format:()=>$o,SIGNED_RED_GREEN_RGTC2_Format:()=>xl,SIGNED_RED_RGTC1_Format:()=>_l,SIGNED_RG11_EAC_Format:()=>jo,SRGBColorSpace:()=>nn,SRGBTransfer:()=>ue,Scene:()=>us,ShaderChunk:()=>Kt,ShaderLib:()=>Xn,ShaderMaterial:()=>Tn,ShadowMaterial:()=>oo,Shape:()=>Bi,ShapeGeometry:()=>eo,ShapePath:()=>Eh,ShapeUtils:()=>Mn,ShortType:()=>Hh,Skeleton:()=>Na,SkeletonHelper:()=>fh,SkinnedMesh:()=>Da,Source:()=>Tc,Sphere:()=>De,SphereGeometry:()=>Rr,Spherical:()=>As,SphericalHarmonics3:()=>Fr,SplineCurve:()=>Er,SpotLight:()=>yo,SpotLightHelper:()=>dh,Sprite:()=>Ia,SpriteMaterial:()=>fr,SrcAlphaFactor:()=>Lh,SrcAlphaSaturateFactor:()=>Rd,SrcColorFactor:()=>Sd,StaticCopyUsage:()=>Pm,StaticDrawUsage:()=>yl,StaticReadUsage:()=>wm,StereoCamera:()=>$c,StreamCopyUsage:()=>Lm,StreamDrawUsage:()=>Am,StreamReadUsage:()=>Cm,StringKeyframeTrack:()=>ei,SubtractEquation:()=>gd,SubtractiveBlending:()=>Ph,TOUCH:()=>Mi,TangentSpaceNormalMap:()=>si,TetrahedronGeometry:()=>no,Texture:()=>we,TextureLoader:()=>Yc,TextureSource:()=>_n,TextureUtils:()=>wh,Timer:()=>Po,TimestampQuery:()=>Nm,TorusGeometry:()=>io,TorusKnotGeometry:()=>so,Triangle:()=>Ni,TriangleFanDrawMode:()=>sm,TriangleStripDrawMode:()=>im,TrianglesDrawMode:()=>nm,TubeGeometry:()=>ro,UVMapping:()=>Uo,Uint16BufferAttribute:()=>ur,Uint32BufferAttribute:()=>dr,Uint8BufferAttribute:()=>Rc,Uint8ClampedBufferAttribute:()=>Cc,Uniform:()=>sh,UniformsGroup:()=>rh,UniformsLib:()=>Mt,UniformsUtils:()=>Qd,UnsignedByteType:()=>ln,UnsignedInt101111Type:()=>Xh,UnsignedInt248Type:()=>Hi,UnsignedInt5999Type:()=>Wh,UnsignedIntType:()=>vn,UnsignedShort4444Type:()=>Bo,UnsignedShort5551Type:()=>zo,UnsignedShortType:()=>Is,VSMShadowMap:()=>ws,Vector2:()=>K,Vector3:()=>C,Vector4:()=>oe,VectorKeyframeTrack:()=>Nr,VideoFrameTexture:()=>Uc,VideoTexture:()=>Ba,WebGL3DRenderTarget:()=>Ac,WebGLArrayRenderTarget:()=>Ec,WebGLCoordinateSystem:()=>un,WebGLCubeRenderTarget:()=>$r,WebGLRenderTarget:()=>je,WebGLRenderer:()=>mf,WebGLUtils:()=>Dg,WebGPUCoordinateSystem:()=>Li,WebXRController:()=>hs,WireframeGeometry:()=>ao,WrapAroundEnding:()=>rr,ZeroCurvatureEnding:()=>Pi,ZeroFactor:()=>yd,ZeroSlopeEnding:()=>Ii,ZeroStencilOp:()=>um,createCanvasElement:()=>Yd,error:()=>It,getConsoleFunction:()=>Gm,log:()=>cr,setConsoleFunction:()=>Vm,warn:()=>gt,warnOnce:()=>We});/**
@@ -5494,6 +5562,46 @@ const Shop = (() => {
   return { dims, guess, title, link, parse, photo, READ };
 })();
 </script>
+<script>/* 화면 꾸밈 (두 앱이 같은 파일을 씁니다): 창가 햇살 배경, 아이콘, 집 아래 그림자, 방 안을 찍은 작은 사진
+   배경은 그림 파일 없이 계산해서 그리므로 용량이 늘지 않고 어떤 화면 크기에도 맞습니다. 색은 <html data-tone> 으로 고릅니다 */
+const SKIN=(()=>{
+  const TONE={ blue:{a:[150,186,246],b:[205,222,250],c:[232,240,252],sh:'#1c2c55'}, orange:{a:[255,186,120],b:[255,216,176],c:[255,238,218],sh:'#5a2f12'} }, tone=TONE[document.documentElement.dataset.tone]||TONE.blue;
+  const ss=(a,b,v)=>{ v=Math.min(1,Math.max(0,(v-a)/(b-a))); return v*v*(3-2*v); }, mix=(a,b,k)=>a+(b-a)*k;
+  // 비스듬히 든 창문 빛: 화면 비율과 상관없이 창살 굵기가 같도록 짧은 변을 1로 놓고 계산. base를 주면 그 색 위에 빛만 얹음
+  function paint(cv,asp,base,power=1){ const W=cv.width=asp>1?160:Math.max(60,Math.round(160*asp)), H=cv.height=asp>1?Math.max(60,Math.round(160/asp)):160, g=cv.getContext('2d'), im=g.createImageData(W,H), d=im.data, m=Math.min(W,H);
+    for(let y=0,n=0;y<H;y++) for(let x=0;x<W;x++,n+=4){ const px=x/m, py=y/m, t=Math.min(1,(x/W)*.3+(y/H)*.8), u=(px*.99-py*.13+.28)/.74, v=(py+px*.3+.02)/.52, soft=.035+.03*py;
+      const bar=(q,w)=>{ const f=q-Math.floor(q), e=Math.min(f,1-f); return ss(w-soft,w+soft,e); }, k=bar(u,.055)*bar(v,.07)*.74*power*(1-.55*ss(.55,1,y/H));
+      for(let i=0;i<3;i++){ const c=base?base[i]:t<.5?mix(tone.a[i],tone.b[i],t*2):mix(tone.b[i],tone.c[i],t*2-1); d[n+i]=mix(c,255,k); } d[n+3]=255; }
+    g.putImageData(im,0,0); return cv; }
+  let X=null;
+  let tex=null, key='';
+  // 3D 화면 뒤 배경
+  function back(asp,base,power){ const k=[asp.toFixed(2),base,power].join(); if(!tex||key!==k){ key=k; const c=tex?.image||document.createElement('canvas'); tex?.dispose(); paint(c,asp,base,power); tex=new T.CanvasTexture(c); tex.colorSpace=T.SRGBColorSpace; tex.generateMipmaps=false; tex.minFilter=T.LinearFilter; } return tex; }
+  let floor=null;
+  function ground(scene,b){ if(!floor){ const c=document.createElement('canvas'); c.width=c.height=96; const g=c.getContext('2d'), im=g.createImageData(96,96); for(let y=0;y<96;y++) for(let x=0;x<96;x++){ const e=v=>ss(0,.3,Math.min(v,95-v)/95); im.data[(y*96+x)*4+3]=255*e(x)*e(y); } g.putImageData(im,0,0);
+      floor=new T.Mesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({map:new T.CanvasTexture(c),color:tone.sh,transparent:true,opacity:.34,depthWrite:false,toneMapped:false})); floor.rotation.x=-Math.PI/2; floor.raycast=()=>{}; floor.renderOrder=-1; scene.add(floor); }
+    floor.scale.set((b.X1-b.X0)*1.32,(b.Z1-b.Z0)*1.42,1); floor.position.set((b.X0+b.X1)/2+.35,-.35,(b.Z0+b.Z1)/2+.9); }
+  const pale=tone.c.map(v=>255-(255-v)*.55);
+  const showGround=v=>{ if(floor) floor.visible=v; };
+  const ICON={ home:'M4 11l8-7 8 7v9h-5.500v-6h-5v6H4z', move:'M3 18v-7m0 4h18m0 3v-5a3 3 0 0 0-3-3h-7v5M7 12.500a1.600 1.600 0 1 0 0-3.200 1.600 1.600 0 0 0 0 3.200', add:'M12 5v14M5 12h14', list:'M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01', check:'M5 12.500l4.500 4.500L19 7.500', set:'M4 7h9m5 0h2M4 17h2m5 0h9M15.500 9.500a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5M8.500 19.500a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5',
+    sun:'M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8M12 2.500v2M12 19.500v2M2.500 12h2M19.500 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M5.300 18.700l1.400-1.400M17.300 6.700l1.400-1.400', undo:'M8.500 6L4 10.500 8.500 15M4.500 10.500H14a5 5 0 0 1 0 10h-2.500', redo:'M15.500 6L20 10.500 15.500 15M19.500 10.500H10a5 5 0 0 0 0 10h2.500', rule:'M3 15.500L15.500 3 21 8.500 8.500 21zM7 11.500l2 2M10 8.500l2 2M13 5.500l2 2', cube:'M12 3l8 4.500v9L12 21l-8-4.500v-9zM12 12l8-4.500M12 12v9M12 12L4 7.500',
+    swap:'M4 8h15l-4-4M20 16H5l4 4', dots:'M5 12h.01M12 12h.01M19 12h.01', pin:'M12 21s7-6 7-11a7 7 0 1 0-14 0c0 5 7 11 7 11zM12 12.500a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5', draw:'M4 20.500h16M6 16l9.500-9.500 2.500 2.500L8.500 18.500l-3 .5z', file:'M6 3h8l4 4v14H6zM14 3v4h4', truck:'M3 6h11v11H3zM14 10h4l3 3.500V17h-7M7 19.500a2 2 0 1 0 0-4 2 2 0 0 0 0 4M17.500 19.500a2 2 0 1 0 0-4 2 2 0 0 0 0 4', plan:'M4 4h16v16H4zM4 11h7M11 4v10M11 17.500V20M15 11h5' };
+  const icon=n=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[n]}"/></svg>`;
+  document.querySelectorAll('[data-ic]').forEach(e=>e.insertAdjacentHTML('afterbegin',icon(e.dataset.ic)));
+  const sky=document.querySelector('#sky'), draw=()=>paint(sky,innerWidth/Math.max(1,innerHeight)); draw(); addEventListener('resize',draw);
+  // 방 안에서 본 모습을 작은 사진으로: 지금 화면 한쪽에 그려 옮긴 뒤 같은 순간에 원래 화면을 다시 그리므로 깜빡이지 않음
+  function photo(pose,w=150,h=112){ const {opts,walk,renderer,planG,helpG,cv,scene}=X, v0=X.view, lx=opts.lx.on, p=walk.position.clone(), r=walk.rotation.clone(), a=walk.aspect, f=walk.fov, x=renderer.toneMappingExposure, out=document.createElement('canvas'), R=renderer.getPixelRatio(), sz=renderer.getSize(new T.Vector2()); if(sz.x<w||sz.y<h) return '';
+    try{ X.view='walk'; opts.lx.on=false; planG.visible=false; X.ceil().visible=true; helpG.visible=false; pose(); walk.aspect=w/h; walk.fov=66; walk.updateProjectionMatrix(); X.light(); X.sync(); X.walls(); renderer.toneMappingExposure=1.16; renderer.setViewport(0,0,w,h); renderer.setScissor(0,0,w,h); renderer.setScissorTest(true); renderer.render(scene,walk);
+      out.width=w*2; out.height=h*2; out.getContext('2d').drawImage(cv,0,cv.height-h*R,w*R,h*R,0,0,w*2,h*2); }
+    finally{ X.view=v0; opts.lx.on=lx; walk.position.copy(p); walk.rotation.copy(r); walk.aspect=a; walk.fov=f; walk.updateProjectionMatrix(); planG.visible=v0==='2d'; X.ceil().visible=v0==='walk'; helpG.visible=true; renderer.toneMappingExposure=x; renderer.setScissorTest(false); renderer.setViewport(0,0,sz.x,sz.y); X.light(); X.sync(); X.render(); }
+    return out.toDataURL('image/jpeg',.86); }
+  // 늘 나오는 조작 안내는 잠시 뒤 사라지고, 줄자처럼 꼭 필요한 안내는 남음
+  const hint=document.querySelector('#hint'); new MutationObserver(()=>{ const t=Object.values(X?.hints||{}).includes(hint.textContent); hint.classList.remove('tip'); if(t){ void hint.offsetWidth; hint.classList.add('tip'); } }).observe(hint,{childList:true});
+  // 휴대폰에서는 햇빛·조명 창을 3D 화면 아래로 내려 집을 가리지 않게 함
+  if(innerWidth<=900) document.querySelector('main').insertBefore(document.querySelector('#lx'),document.querySelector('#tray'));
+  return {pale,init:x=>{ X=x; if(matchMedia('(pointer:coarse)').matches) Object.assign(x.hints,{'2d':'가구를 끌면 옮겨지고, 빈 곳을 끌면 화면이 이동합니다. 두 손가락으로 확대','3d':'빈 곳을 끌면 회전, 두 손가락으로 이동. 가구는 눌러서 고른 뒤 끌기',walk:'끌어서 둘러보고, 바닥을 두 번 누르면 그 자리로 이동합니다'}); },back,ground,showGround,photo,icon};
+})();
+</script>
 <script>/* 햇빛·조명 보기 (두 앱이 같은 파일을 씁니다)
    햇빛: 날짜·시각으로 해의 방향을 계산해 창문으로 들어오는 빛을 그립니다. 앞 동·나무·커튼은 계산하지 않습니다.
    조명: 방마다 켜고 끌 수 있고, 빛이 벽을 통과하지 않게 방별로 닿는 자리를 미리 계산합니다. 단위는 m */
@@ -5866,9 +5974,11 @@ function buildHouse() {
 function baseSun(){ const {X0,X1,Z0,Z1}=box; sun.position.set(box.cx+5,13,box.cz+9); sun.target.position.set(box.cx,0,box.cz); const c=sun.shadow.camera,q=Math.max(X1-X0,Z1-Z0)*.62; c.left=c.bottom=-q; c.right=c.top=q; c.near=1; c.far=40; c.updateProjectionMatrix(); }
 let upL;
 const outs={};
-function applyLight(){ const lx=LX.apply(), n=lx?lx.night:false; if(view==='walk'&&!outs[n]){ outs[n]=makeOutside(n); outs[n].position.x=box.cx; outs[n].position.z=box.cz; scene.add(outs[n]); } for(const k in outs){ outs[k].visible=view==='walk'&&k===String(n); if(k==='false') outs[k].traverse(o=>{ if(o.isMesh){ o.userData.c0||=o.material.color.getHexString(); o.material.color.set('#'+o.userData.c0); if(lx) o.material.color.multiply(new T.Color(lx.tint)); } }); }
+const bgC=scene.background;
+function applyLight(){ scene.background=bgC; const lx=LX.apply(), n=lx?lx.night:false; if(view==='walk'&&!outs[n]){ outs[n]=makeOutside(n); outs[n].position.x=box.cx; outs[n].position.z=box.cz; scene.add(outs[n]); } for(const k in outs){ outs[k].visible=view==='walk'&&k===String(n); if(k==='false') outs[k].traverse(o=>{ if(o.isMesh){ o.userData.c0||=o.material.color.getHexString(); o.material.color.set('#'+o.userData.c0); if(lx) o.material.color.multiply(new T.Color(lx.tint)); } }); }
   if(houseG.userData.lx!==!!lx){ houseG.userData.lx=!!lx; for(const w of wallGs) for(const g of [w.full,w.low]) g.traverse(o=>{ if(o.isMesh){ o.userData.cs??=o.castShadow; o.castShadow=lx?false:o.userData.cs; } }); } // 햇빛 보기에서는 벽 그림자를 light.js가 맡음
-  if(lx){ lamps.visible=false; draw(); return; } baseSun(); hemi.color.set('#ffffff'); sun.intensity=n?0.12:view==='walk'?1.1:view==='2d'?1:1.7; sun.castShadow=view!=='2d'; sun.color.set(n?'#8fa6d6':'#fff3e0'); hemi.intensity=n?.15:view==='walk'?1.3:.6; scene.environmentIntensity=n?.12:view==='walk'?.5:.42; lamps.visible=n; hemi.groundColor.set(view==='walk'?'#fbf6ee':'#d9d2c6'); scene.background.set(view==='2d'?'#ffffff':n?'#2b3038':view==='walk'?'#d5e4ec':'#eef0f1'); }
+  const air=view==='3d'; SKIN.showGround(air); if(air) SKIN.ground(scene,box);
+  if(lx){ lamps.visible=false; if(air) scene.background=SKIN.back(stage.clientWidth/Math.max(1,stage.clientHeight),bgC.getHexString().match(/../g).map(h=>parseInt(h,16)),n?0:.6); draw(); return; } baseSun(); hemi.color.set('#ffffff'); sun.intensity=n?0.12:view==='walk'?1.1:view==='2d'?1:1.7; sun.castShadow=view!=='2d'; sun.color.set(n?'#8fa6d6':'#fff3e0'); hemi.intensity=n?.15:view==='walk'?1.3:.6; scene.environmentIntensity=n?.12:view==='walk'?.5:.42; lamps.visible=n; hemi.groundColor.set(view==='walk'?'#fbf6ee':'#d9d2c6'); if(air) scene.background=SKIN.back(stage.clientWidth/Math.max(1,stage.clientHeight)); else if(view==='2d') scene.background=SKIN.back(stage.clientWidth/Math.max(1,stage.clientHeight),SKIN.pale,.9); else bgC.set('#d5e4ec'); }
 
 /* ───────── 가구 렌더 ───────── */
 const meshes=new Map(), sig=i=>[i.k,i.w,i.d,i.h,i.c,i.k==='pendant'?i.y+'/'+house.height:'',i.cols,i.rows,i.v,i.k==='photo'?i.img:''].join();
@@ -5904,11 +6014,11 @@ function drawLabels(){ const W=stage.clientWidth,H=stage.clientHeight,c=cam(),L=
   L.forEach((l,n)=>{ const e=lab.children[n]; V.set(...l.p).project(c); const vis=V.z<1&&Math.abs(V.x)<1.1&&Math.abs(V.y)<1.1; e.style.display=vis?'':'none'; if(!vis)return; if(e.textContent!==l.t)e.textContent=l.t; e.className=l.c||''; e.style.transform=`translate(-50%,-50%) translate(${(V.x+1)/2*W}px,${(1-V.y)/2*H}px)`; }); }
 
 /* ───────── 보기 전환 ───────── */
-function fit() { const W=stage.clientWidth,H=stage.clientHeight,a=W/H; persp.aspect=walk.aspect=a; persp.updateProjectionMatrix(); walk.updateProjectionMatrix(); const w=box.X1-box.X0+1.2,h=box.Z1-box.Z0+1.2,v=Math.max(h,w/a)/2; ortho.top=v; ortho.bottom=-v; ortho.left=-v*a; ortho.right=v*a; ortho.updateProjectionMatrix(); renderer.setSize(W,H); draw(); }
+function fit() { const W=stage.clientWidth,H=stage.clientHeight,a=W/H; persp.aspect=walk.aspect=a; persp.updateProjectionMatrix(); walk.updateProjectionMatrix(); const w=box.X1-box.X0+1.2,h=box.Z1-box.Z0+1.2,v=Math.max(h,w/a)/2; ortho.top=v; ortho.bottom=-v; ortho.left=-v*a; ortho.right=v*a; ortho.updateProjectionMatrix(); renderer.setSize(W,H); if(view!=='walk') applyLight(); draw(); }
 function homeCam() { const a=stage.clientWidth/stage.clientHeight, k=clamp(1.74/a,1,3); orb.target.set(box.cx,0,box.cz+.1); persp.position.set(box.cx,12.6*k,box.cz+.1+9.2*k); orb.update(); VW.clear(); VW.fix(); ortho.position.set(box.cx,20,box.cz); pan2.target.set(box.cx,0,box.cz); ortho.zoom=1; ortho.updateProjectionMatrix(); pan2.update(); walk.position.set(850*S(),opts.eye,780*S()); walk.rotation.set(-.12,-2.65,0); }
 const HINT={ '2d':'가구를 끌면 옮겨지고, 빈 곳을 끌면 화면이 이동합니다. 휠이나 두 손가락으로 확대', '3d':'빈 곳을 끌면 회전, 오른쪽 버튼이나 두 손가락으로 이동. 가구는 눌러서 선택한 뒤 끌기', 'walk':'끌어서 둘러보고 W A S D 또는 화살표로 걷기. 바닥을 두 번 누르면 그 자리로 이동' };
-function setView(v){ view=v; $$('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===v)); orb.enabled=v==='3d'; pan2.enabled=v==='2d'; planG.visible=v==='2d'; ceilG.visible=v==='walk'; $('#pad').hidden=$('#jump').hidden=v!=='walk'; $('#hint').textContent=measuring?'바닥에서 두 점을 차례로 누르세요':HINT[v]; if(v==='walk') walk.position.y=opts.eye; applyLight(); syncItems(); renderTray(); LX.panel(); VW.panel(); }
-function wallVis(){ const c=persp.position; if(cor){ cor.full.visible=view==='walk'; cor.low.visible=view!=='walk'; } for(const {w,full,low} of wallGs){ let hide=false; if(view==='2d') hide=true; else if(view==='3d'){ if(opts.walls==='low') hide=true; else if(opts.walls==='auto'&&w.out){ const s=w.hz?c.z-w.fixed:c.x-w.fixed; hide=s*w.out>0; } if(opts.walls==='auto'&&VW.cuts(w)) hide=true; } full.visible=!hide; low.visible=hide; } }
+function setView(v){ view=v; document.body.dataset.v=v; $$('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===v)); orb.enabled=v==='3d'; pan2.enabled=v==='2d'; planG.visible=v==='2d'; ceilG.visible=v==='walk'; $('#pad').hidden=$('#jump').hidden=v!=='walk'; $('#hint').textContent=measuring?'바닥에서 두 점을 차례로 누르세요':HINT[v]; if(v==='walk') walk.position.y=opts.eye; applyLight(); syncItems(); renderTray(); LX.panel(); VW.panel(); }
+function wallVis(){ const c=persp.position; if(cor){ cor.full.visible=view==='walk'; cor.low.visible=view!=='walk'&&!inHome(); cor.base.visible=!inHome(); for(const i of shown().items) if(i.x<box.X0-.05){ const g=meshes.get(i.id); if(g) g.visible=!inHome(); } } for(const {w,full,low} of wallGs){ let hide=false; if(view==='2d') hide=true; else if(view==='3d'){ if(opts.walls==='low') hide=true; else if(opts.walls==='auto'&&w.out){ const s=w.hz?c.z-w.fixed:c.x-w.fixed; hide=s*w.out>0; } if(opts.walls==='auto'&&VW.cuts(w)) hide=true; } full.visible=!hide; low.visible=hide; } }
 
 /* ───────── 편집 ───────── */
 const snapJ=()=>JSON.stringify([plan().items,plan().hid||[]]), putJ=(p,j)=>{ [p.items,p.hid]=JSON.parse(j); };
@@ -5946,7 +6056,7 @@ function pick(e){ setRay(e); const hits=ray.intersectObjects(itemsG.children.fil
 function pickDoor(max=1e9){ if(view==='2d') return null; const h=ray.intersectObjects(wallGs.filter(w=>w.full.visible).map(w=>w.full),true)[0]; return h&&h.distance<max&&h.distance<(view==='walk'?4.5:99)?h.object.userData.door||null:null; }
 function toggleDoor(k){ const o=wallsM.flatMap(w=>w.ops).find(o=>o.key===k); if(!o) return; house.doors={...house.doors,[k]:o.shut?0:1}; house.updated=Date.now(); buildHouse(); setView(view); save(true); refresh(); toast(o.shut?'문을 열었습니다':'문을 닫았습니다'); }
 let drag=null, down=null, look=null; const ptrs=new Set();
-cv.addEventListener('pointerdown',e=>{ ptrs.add(e.pointerId); if(ptrs.size>1){ if(drag){ const i=selItem(); if(i){i.x=drag.ox;i.z=drag.oz;drag.carry();} drag=null; syncItems(); orb.enabled=view==='3d'; pan2.enabled=view==='2d'; } down=null; return; }
+cv.addEventListener('pointerdown',e=>{ if(inHome()) return; ptrs.add(e.pointerId); if(ptrs.size>1){ if(drag){ const i=selItem(); if(i){i.x=drag.ox;i.z=drag.oz;drag.carry();} drag=null; syncItems(); orb.enabled=view==='3d'; pan2.enabled=view==='2d'; } down=null; return; }
   if(e.button)return; down={x:e.clientX,y:e.clientY,t:Date.now()}; if(measuring||comparing){ if(view==='walk') look=down; return; }
   const h=pick(e); down.hit=h; const it=h&&plan().items.find(i=>i.id===h.id);
   if(it&&!it.lock&&(e.pointerType==='mouse'||view==='2d'||sel===it.id)&&!swapping&&view!=='walk'){ const p=onPlane(h.y); drag={it,y:h.y,dx:it.x-p.x,dz:it.z-p.z,ox:it.x,oz:it.z,j:snapJ(),moved:false,carry:carryOf(it)}; orb.enabled=pan2.enabled=false; cv.setPointerCapture(e.pointerId); }
@@ -5963,7 +6073,7 @@ const up=e=>{ ptrs.delete(e.pointerId); const tap=down&&e.type==='pointerup'&&Ma
 cv.addEventListener('pointerup',up); cv.addEventListener('pointercancel',up);
 
 const keys=new Set();
-addEventListener('keydown',e=>{ if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return; const m=e.ctrlKey||e.metaKey, c=e.code;
+addEventListener('keydown',e=>{ if(inHome()||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return; const m=e.ctrlKey||e.metaKey, c=e.code;
   if(m&&c==='KeyZ'){ e.preventDefault(); e.shiftKey?step(redoS,undoS):step(undoS,redoS); return; } if(m&&c==='KeyY'){ e.preventDefault(); step(redoS,undoS); return; } if(m&&c==='KeyD'&&sel){ e.preventDefault(); act.dup(); return; } if(m)return;
   if(c==='Escape'){ swapping=null; if(measuring)toggleMeasure(); select(null); $('#pop').hidden=true; return; }
   if(view==='walk'&&/^(Key[WASDQE]|Arrow)/.test(c)){ keys.add(c); e.preventDefault(); draw(); return; }
@@ -6014,7 +6124,13 @@ function thumb(k,key){ if(thumbs[key])return thumbs[key]; tr||=(()=>{ const r=ne
   const [kind,n,w,d,h,c,o]=k, g=buildModel({k:kind,n,w,d,h,c,...o,y:0}); if(kind==='pendant') g.children.at(-1).visible=false; tr.s.add(g); const R=Math.hypot(w,d,h)/200, q=R/Math.sin(14*RAD)*.92; tr.c.position.set(q*.5,h/200+q*.42,q*.76); tr.c.lookAt(0,h/200,0); tr.r.render(tr.s,tr.c); thumbs[key]=tr.r.domElement.toDataURL(); tr.s.remove(g); return thumbs[key]; }
 const num=(id,l,v,o='')=>`<label>${l}<input id="${id}" type="number" inputmode="decimal" value="${v}" ${o}></label>`;
 let sideKey='';
-function renderSide(force){ $$('[data-tab]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===tab)); const P=$('#panel'); if(tab==='add'&&sideKey===cat+search&&!force)return; if(tab==='set'&&sideKey==='set'&&!force)return; const top=P.scrollTop, same=sideKey.split(':')[0]===tab;
+/* ───────── 화면 아래 방 카드 (휴대폰) ───────── */
+let rcKey='', rct;
+function renderCard(){ const z=zone(); if(!z) return; const n=plan().items.filter(i=>inZone(z,i,S())).length; $('#rcgo b').textContent=z.name; $('#rcgo small').textContent=`가구 ${n}개`; $('#rcsug').hidden=!!z.manual; const k=[curId,zoneId,n,''].join(); if(k===rcKey||innerWidth>900) return; clearTimeout(rct);
+  rct=setTimeout(()=>{ if(view!=='3d'||drag||sel||inHome()) return; rcKey=k; const u=SKIN.photo(()=>zoneView(z)); $('#rcgo img').src=u||'data:,'; },500); }
+const openTab=t=>{ tab=t; $('#side').classList.add('open'); renderSide(1); };
+$('#rcgo').addEventListener('click',()=>openTab('move')); $('#rcsug').addEventListener('click',()=>{ openTab('move'); if(!sug||(!sug.busy&&!sug.list)) runSuggest(); });
+function renderSide(force){ renderCard(); $$('[data-tab]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===tab)); const P=$('#panel'); if(tab==='add'&&sideKey===cat+search&&!force)return; if(tab==='set'&&sideKey==='set'&&!force)return; const top=P.scrollTop, same=sideKey.split(':')[0]===tab;
   if(tab==='move'){ sideKey='move:'; const z=zone(), its=plan().items.filter(i=>inZone(z,i,S())), mv=its.filter(i=>!i.lock); if(sug&&(sug.z!==zoneId||sug.plan!==curId||(!sug.busy&&JSON.stringify(plan().items)!==(sug.last||sug.base)))) sug=null;
     P.innerHTML=`<label style="margin-top:0">배치를 바꿀 방<select id="zone">${ZONES.map(q=>`<option value="${q.id}" ${q.id===zoneId?'selected':''}>${q.name}</option>`).join('')}</select></label><div class="row"><button id="zgo">이 방 크게 보기</button><button id="sendlk">${NATIVE?'배치 보내기':'배치 링크 보내기'}</button></div>${plans.some(p=>p.id===plan().base)?`<div class="row"><button id="gobase">기존 배치로 돌아가기</button></div><p class="note">'${esc(plans.find(p=>p.id===plan().base).name)}'로 바꿔 보여 줍니다. 지금 배치는 '${esc(plan().name)}'에 남아 있습니다.</p>`:''}
     ${hidHTML()}
@@ -6103,7 +6219,7 @@ async function sendLink(){ if(NATIVE) return NATIVE.share(plan().name.replace(/[
   try{ await navigator.clipboard.writeText(url); toast('링크를 복사했습니다. 카카오톡이나 문자에 붙여넣으세요'); }
   catch{ const P=$('#pop'); P.innerHTML=`<h2>배치 링크</h2><p class="note">아래 주소를 모두 복사해 보내세요.</p><input id="lk" readonly value="${esc(url)}"><div class="row"><button data-p="x">닫기</button></div>`; P.hidden=false; $('#lk').select(); } }
 const KINDS=new Set([...Object.values(CATALOG).flat().map(c=>c[0]),...PRESETS.flatMap(p=>p.items.map(i=>i.k)),'photo']);
-async function openLink(){ const c=location.hash.match(/^#p=([\w-]{10,40000})$/)?.[1]; if(!c) return; try{ history.replaceState(null,'',location.pathname+location.search); }catch{}
+async function openLink(){ const c=location.hash.match(/^#p=([\w-]{10,40000})$/)?.[1]; if(!c) return; enter(); try{ history.replaceState(null,'',location.pathname+location.search); }catch{}
   try{ const o=JSON.parse(new TextDecoder().decode(await squeeze(Uint8Array.from(atob(c.replace(/-/g,'+').replace(/_/g,'/')),q=>q.charCodeAt(0)),DecompressionStream)));
     const num=(v,a,b)=>{ if(!Number.isFinite(v)||v<a||v>b) throw 0; return v; }, hex=v=>{ if(!/^#[0-9a-f]{6}$/i.test(v)) throw 0; return v; }; if(o.v===1&&o.b==='now') o.b='prev'; if(![1,2].includes(o.v)||!isPre(o.b)||o.a.length>300) throw 0; num(o.s,.004,.02);
     const f=freshPre(o.b,o.s), key=occ(f.items).map(k=>k.join('|')), at=q=>f.items[key.indexOf(q[0]+'|'+q[1])], gone=new Set(o.d.map(at)); let miss=o.d.some(q=>!at(q));
@@ -6148,8 +6264,8 @@ $('#pop').addEventListener('click',e=>{ const b=e.target.closest('[data-s]'); if
 $('#pop').addEventListener('change',async e=>{ if(!shop) return; if(e.target.id==='s-file'){ const f=e.target.files[0]; if(f) shopPhoto(await fileURL(f)); return; } readShop(); if(e.target.id==='s-shape') shop.known=true; if(e.target.id==='s-name'&&!shop.known){ const g=Shop.guess(shop.name); if(g){ shop.shape=keyOf(g); if(shop.pic) shop.look='3d'; } } if(/s-(shape|name|look)/.test(e.target.id)) drawShop(); else prevShop(); });
 addEventListener('paste',async e=>{ if(!shop) return; const f=[...(e.clipboardData?.files||[])].find(f=>f.type.startsWith('image/')); if(f){ e.preventDefault(); shopPhoto(await fileURL(f)); } });
 // 다른 앱에서 공유로 보낸 것: 링크·글, 사진, 배치 파일
-window.__shared=o=>{ if(o.file!==undefined){ if(!takeOne(o.file)) toast('우리집 3D에서 보낸 배치 파일이 아닙니다'); return; } openShop(); if(o.image) shopPhoto(o.image); else if(o.text){ shop.url=Shop.link(o.text)||''; shop.name=Shop.title(o.text.replace(/https?:\S+/g,'')); drawShop(); if(shop.url) readLink(); } };
-window.__back=()=>{ if(shop){ closeShop(); return true; } if(!$('#pop').hidden){ $('#pop').hidden=true; return true; } if($('#side').classList.contains('open')){ $('#side').classList.remove('open'); return true; } if(sel){ select(null); return true; } return LX.back()||VW.back(); };
+window.__shared=o=>{ enter(); if(o.file!==undefined){ if(!takeOne(o.file)) toast('우리집 3D에서 보낸 배치 파일이 아닙니다'); return; } openShop(); if(o.image) shopPhoto(o.image); else if(o.text){ shop.url=Shop.link(o.text)||''; shop.name=Shop.title(o.text.replace(/https?:\S+/g,'')); drawShop(); if(shop.url) readLink(); } };
+window.__back=()=>{ if(shop){ closeShop(); return true; } if(!$('#pop').hidden){ $('#pop').hidden=true; return true; } if($('#side').classList.contains('open')){ $('#side').classList.remove('open'); return true; } if(sel){ select(null); return true; } if(inHome()) return false; if(LX.back()||VW.back()) return true; goHome(); return true; };
 
 /* ───────── 앱으로 설치 (웹 주소로 열었을 때만) ───────── */
 const canApp=location.hostname==='localhost'||/\.github\.io$/.test(location.hostname); let askInstall=null;
@@ -6160,18 +6276,34 @@ async function installApp(){ const e=askInstall; if(!e) return; askInstall=null;
 if(canApp){ const l=document.createElement('link'); l.rel='manifest'; l.href='manifest.webmanifest'; const a=document.createElement('link'); a.rel='apple-touch-icon'; a.href='icon-192.png'; document.head.append(l,a);
   addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); askInstall=e; if(tab==='set') renderSide(1); }); addEventListener('appinstalled',()=>{ askInstall=null; if(tab==='set') renderSide(1); }); navigator.serviceWorker?.register('sw.js').catch(()=>{}); }
 
+/* ───────── 첫 화면: 뒤에 보이는 집은 지금 배치안을 그대로 그린 실제 3D ───────── */
+const inHome=()=>document.body.classList.contains('home'), ROOMS=['living','kitchen','kid1','kid2','main','dress'];
+const stand=k=>{ const [x,z,a]=JUMP[k][1]; walk.position.set(x*S(),opts.eye,z*S()); walk.rotation.set(-.12,a,0); }, ZV={dining:'kitchen'};
+const zoneView=z=>{ const k=JUMP[z.id]?z.id:ZV[z.id]; if(k) stand(k); else { const [x,y]=midOf(z); walk.position.set(x,opts.eye,y); } };
+let shots='', shotT;
+function drawStart(){ $('#st-plan').innerHTML=$('#plan-select').innerHTML; $('#st-plan').value=curId; const d=plan().updated; $('#st-go small').textContent=!isPre(curId)&&d?`${new Date(d).getMonth()+1}월 ${new Date(d).getDate()}일에 고친 배치`:'가구를 옮기면 새 안으로 저장됩니다';
+  const k=curId+JSON.stringify(plan().items.map(i=>[i.id,i.x,i.z,i.r,i.c]))+house.floor+house.wall+house.accent; if(k===shots) return; shots=k; clearTimeout(shotT); const box=$('#st-rooms'); if(!box.children.length) box.innerHTML=ROOMS.map(r=>`<button data-room="${r}"><img alt=""><span>${JUMP[r][0]}</span></button>`).join('');
+  let n=0; const next=()=>{ if(!inHome()){ shots=''; return; } const r=ROOMS[n++]; if(!r) return; box.querySelector(`[data-room=${r}] img`).src=SKIN.photo(()=>stand(r))||'data:,'; shotT=setTimeout(next,60); }; shotT=setTimeout(next,250); }
+function startCam(){ const a=stage.clientWidth/stage.clientHeight, w=box.X1-box.X0, L=Math.max(w*.545/Math.min(a,1.35),9)/Math.tan(21*RAD), d=new T.Vector3(-.23,.76,.62).normalize(); orb.target.set(box.cx,0,box.cz-(innerWidth>900?0:1.1)); persp.position.copy(orb.target).addScaledVector(d,L); orb.update(); }
+function goHome(){ if(shop) closeShop(); endCompare(); if(measuring) toggleMeasure(); $('#pop').hidden=true; $('#side').classList.remove('open'); if(sel) select(null); keys.clear(); document.body.classList.add('home'); setView('3d'); fit(); homeCam(); startCam(); drawStart(); draw(); }
+function enter(v='3d'){ if(!inHome()) return; document.body.classList.remove('home'); fit(); homeCam(); setView(v); renderSide(1); draw(); }
+$('#gohome').addEventListener('click',goHome); $('#st-go').addEventListener('click',()=>enter()); $('#st-plan').addEventListener('change',e=>{ go(e.target.value); drawStart(); });
+$('#st-rooms').addEventListener('click',e=>{ const r=e.target.closest('[data-room]')?.dataset.room; if(r){ enter('walk'); stand(r); draw(); } });
+$('#start').addEventListener('click',e=>{ const k=e.target.closest('[data-st]')?.dataset.st; if(k==='plan') enter('2d'); if(k==='sun'){ enter(); LX.show('sun'); } if(k==='add'){ enter(); openTab('add'); } });
+
 /* ───────── 시작 ───────── */
 function render(){ wallVis(); renderer.render(scene,cam()); drawLabels(); }
 let last=performance.now(); function loop(t){ requestAnimationFrame(loop); const dt=Math.min(.05,(t-last)/1000); last=t; moveWalk(dt); if(view==='walk'&&cor&&tickLift(cor,walk.position,dt)) draw(); if(view==='3d') orb.update(); if(need){ need=false; render(); } }
-VW.init({opts,orb,persp,draw,home:homeCam,view:()=>view,setView,box:()=>box,rooms:()=>ZONES.filter(z=>z.id!=='outz').map(z=>({id:z.id,name:z.name,type:z.id==='dining'?'kitchen':z.id,...zoneRect(z,S())})),sel:()=>selItem(),hidden:()=>false,save:()=>save()});
-LX.init({opts,scene,sun,hemi,house:()=>house,items:()=>shown().items,view:()=>view,setView,hidden:()=>false,ceil:()=>ceilG,apply:()=>{ applyLight(); syncItems(); },save:()=>save()});
+SKIN.init({opts,walk,renderer,planG,helpG,cv,scene,hints:HINT,get view(){return view},set view(v){view=v},ceil:()=>ceilG,light:applyLight,sync:syncItems,walls:wallVis,render});
+VW.init({opts,orb,persp,draw,home:homeCam,view:()=>view,setView,box:()=>box,rooms:()=>ZONES.filter(z=>z.id!=='outz').map(z=>({id:z.id,name:z.name,type:z.id==='dining'?'kitchen':z.id,...zoneRect(z,S())})),sel:()=>selItem(),hidden:inHome,save:()=>save()});
+LX.init({opts,scene,sun,hemi,house:()=>house,items:()=>shown().items,view:()=>view,setView,hidden:inHome,ceil:()=>ceilG,apply:()=>{ applyLight(); syncItems(); },save:()=>save()});
 buildHouse(); restorePre();
 { const was=curId, first=opts.pv!==3; opts.pv=3; if(first||isPre(curId)||!plans.some(p=>p.id===curId)) curId='now'; // 열 때는 현재 배치부터. 직접 고친 안을 보던 중이면 그 안을 이어서 엶
   if(first&&was!=='now') setTimeout(()=>toast('최종 배치를 열었습니다. 전에 고친 안은 목록에 그대로 있습니다')); }
 fit(); homeCam(); renderPlans(); setView('3d'); refresh(); renderSide(1); $('#status').textContent='이 기기에 저장됨';
-NATIVE?.ready();
+goHome(); NATIVE?.ready();
 const stageObs=new ResizeObserver(fit); stageObs.observe(stage); requestAnimationFrame(loop); sync(); openLink();
-window.__sim={ check:()=>plans.map(p=>[p.name,check(p.items).map(q=>q.a.n+': '+q.t)]), setView, get walk(){return walk}, draw, get plan(){return plan()}, toggleDoor, get walls(){return wallsM}, cam3:(p,t)=>{ persp.position.set(...p); orb.target.set(...t); orb.update(); draw(); }, area:()=>roomL.map(r=>r.t.replace('\n',' ')) };
+window.__sim={ enter, goHome, check:()=>plans.map(p=>[p.name,check(p.items).map(q=>q.a.n+': '+q.t)]), setView, get walk(){return walk}, draw, get plan(){return plan()}, toggleDoor, get walls(){return wallsM}, cam3:(p,t)=>{ persp.position.set(...p); orb.target.set(...t); orb.update(); draw(); }, area:()=>roomL.map(r=>r.t.replace('\n',' ')) };
 }
 </script>
 </body>

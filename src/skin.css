@@ -1,0 +1,49 @@
+/* 화면 꾸밈 (두 앱이 같은 파일을 씁니다). style.css 다음에 읽습니다 */
+:root{--ink:#16233f;--sub:#56647f;--line:#dde5f1;--fill:#f0f4fb;--acc:#2f5fe0;--soft:#e6eeff;--lift:0 4px 16px #16233f1f}
+:root[data-tone=orange]{--ink:#35220f;--sub:#75604c;--line:#efe2d4;--fill:#fbf4ec;--acc:#c4560f;--soft:#ffeddc;--lift:0 4px 16px #5a2f1224}
+#sky{position:fixed;inset:0;width:100%;height:100%;z-index:-1}
+body{background:none}
+.ic{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+[data-ic]{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+[data-ic=dots] .ic{stroke-width:3}
+button,select,input{border-radius:12px}button:hover{background:var(--soft)}button[aria-pressed=true]:hover,button.main:hover{background:var(--acc);filter:brightness(1.06)}
+.item[aria-pressed=true],.card[aria-pressed=true],#apbar{background:var(--soft)}.card{border-radius:14px}
+.tb{border:0;padding:12px 16px}.tb h1{font-size:20px;font-weight:800;letter-spacing:-.03em}
+.tb button,.tb select{border-color:transparent;background:#ffffffd9}.tb button:hover{background:#fff}.tb button[aria-pressed=true]{background:var(--ink);color:#fff}
+.tb .seg{background:#ffffffb8;border-radius:21px;padding:3px}.tb .seg button{border-radius:18px!important;margin:0;background:none;font-weight:600;padding:0 16px}.tb .seg button[aria-pressed=true]{background:var(--ink)}
+.hist,.tools{display:flex;gap:6px}.hist{margin-left:auto}.hist span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+#plan-menu span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+.tabs button[aria-pressed=true]{background:none}
+#stage{background:none}#lx,#pop{border:0;border-radius:20px;box-shadow:0 12px 40px #0003}#toast{border-radius:20px;background:var(--ink)}
+#hint{border-radius:14px;background:#ffffffe0;color:var(--ink)}#hint.tip{animation:tip .6s 7s both}@keyframes tip{to{opacity:0;visibility:hidden}}
+#jump,#pad button{border-color:transparent;box-shadow:var(--lift)}
+#rcard{position:absolute;left:12px;right:12px;bottom:12px;z-index:2;display:flex;gap:8px;align-items:center;padding:9px;border-radius:20px;background:#fff;box-shadow:var(--lift)}
+#rcgo{flex:1;display:flex;gap:12px;align-items:center;border:0;background:none;padding:0;min-height:52px;text-align:left}#rcgo img{width:66px;height:52px;object-fit:cover;border-radius:13px;background:var(--fill)}#rcgo b,#rcgo small{display:block}#rcgo b{font-size:17px;overflow:hidden;text-overflow:ellipsis}#rcgo small{color:var(--sub);font-size:14px}#rcsug{border-radius:21px;font-weight:600;padding:0 16px}
+@media(min-width:901px){
+ main{padding:0 14px 14px;gap:12px}#side,#insp,#vw{border:0;border-radius:20px;background:#fff;box-shadow:var(--lift)}#side{overflow:hidden}#stage{border-radius:20px;box-shadow:var(--lift)}
+}
+@media(min-width:901px) and (max-width:1400px){.tools span{display:none}.tools button{padding:0 11px}}
+@media(max-width:900px){
+ .tb{position:absolute;z-index:4;left:0;right:0;top:0;padding:10px 12px;pointer-events:none;gap:8px}.tb>*,.tb button{pointer-events:auto}.tools,.hist{pointer-events:none!important}
+ .tb button,.tb .plans select{box-shadow:var(--lift);border-radius:22px;min-height:44px;background:#fffffff0}.tb .home span{display:none}.tb .home,.tb #plan-menu,.hist button{width:44px;padding:0;flex:none}
+ .tb .plans{flex:1 1 calc(100% - 60px);width:auto}.tb .plans select{font-weight:600;padding:0 14px}
+ .tb .seg{background:#fffffff0;border-radius:22px;box-shadow:var(--lift);padding:3px}.tb .seg button{box-shadow:none;background:none;min-height:38px;padding:0 15px;font-size:15px}
+ .tools{position:absolute;right:12px;top:118px;flex-direction:column}.tools button{width:54px;min-height:54px;padding:0;border-radius:17px!important;flex-direction:column;gap:1px;font-size:12px;font-weight:600}
+ body:has(#side.open,#lx:not([hidden]),#insp:not([hidden]),#pop:not([hidden])) .tools{display:none}
+ .tools button:disabled{display:none}
+ body[data-v="2d"] .tools{position:fixed;top:auto;bottom:calc(70px + env(safe-area-inset-bottom,0px));flex-direction:row}body[data-v="2d"]:has(#side.open,#lx:not([hidden]),#insp:not([hidden]),#vw:not([hidden]),#tray:not([hidden])) .tools{display:none}
+ main>#lx{position:static;order:1;width:auto;max-height:46%;border-radius:24px 24px 0 0;box-shadow:0 -8px 24px #0001;padding:12px 14px}
+ #jump{top:118px;left:12px;border-radius:22px}#stage:has(#lx:not([hidden])) #pad{top:118px}
+ #side{border-radius:24px 24px 0 0;border:0;overflow:hidden}#insp,#vw{border:0;border-radius:24px 24px 0 0;box-shadow:0 -8px 24px #0001}#tray{border:0}
+ #mob{background:#fff;border:0}#mob button{flex-direction:column;gap:2px;min-height:58px;font-size:13px;font-weight:600;color:var(--sub);background:none}#mob button[aria-pressed=true]{color:var(--acc);background:none}
+ #toast{top:122px;width:max-content}
+ body:not([data-v="3d"]) #rcard,main:has(#side.open,#lx:not([hidden]),#insp:not([hidden]),#vw:not([hidden]),#tray:not([hidden])) #rcard,body:has(#measure[aria-pressed=true],#compare[aria-pressed=true]) #rcard{display:none}
+ #stage:has(#rcard) #hint{bottom:92px}body[data-v="2d"] #stage #hint{bottom:80px}body[data-v="walk"] #stage #hint,body:has(#measure[aria-pressed=true],#compare[aria-pressed=true]) #stage #hint{bottom:12px}
+}
+@media(max-width:480px){.tb .seg button{padding:0 13px}}
+@media(max-width:359px){.tb .seg button{padding:0 9px}}
+/* 첫 화면에서 함께 쓰는 모양 */
+.sheet{background:#fff;border-radius:28px 28px 0 0}
+.go{min-width:0;display:flex;justify-content:flex-start;gap:14px;width:100%;min-height:76px;padding:12px 20px;border:0;border-radius:20px;background:var(--acc);color:#fff;text-align:left;white-space:normal}.go:hover,.go[aria-expanded=true]{background:var(--acc);filter:brightness(1.06)}.go .ic{width:26px;height:26px}.go b,.go small{display:block}.go b{font-size:19px;letter-spacing:-.02em}.go small{font-size:14px}
+.tri{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:12px 0 0}.tri button{flex-direction:column;gap:5px;min-height:72px;padding:6px 2px;border:0;background:none;font-size:15px;font-weight:600}.tri .ic{color:var(--acc);width:25px;height:25px}.tri button:hover,.tri [aria-expanded=true]{background:var(--soft)}
+@media(prefers-reduced-motion:reduce){#hint.tip{animation-duration:.01s}}
