@@ -98,3 +98,5 @@ body:not(.home) #start,body.home>:is(.tb,#mob),body.home :is(#side,#insp,#vw,#tr
 #st-rooms{display:flex;gap:10px;overflow-x:auto;margin:0 -20px;padding:0 20px 4px;scrollbar-width:none}#st-rooms button{flex:none;width:138px;padding:0;border:0;background:none;text-align:left}#st-rooms img{display:block;width:138px;height:103px;object-fit:cover;border-radius:16px;background:var(--fill)}#st-rooms span{display:block;font-size:15px;font-weight:600;margin:6px 2px 0}
 @media(max-width:900px){.sttop{left:24px;right:20px;top:26px;display:flex;align-items:center;gap:14px}.sttop h1{flex:none;font-size:34px}.sttop select{margin:0 0 0 auto;min-width:0}}
 @media(min-width:901px){body.home{flex-direction:row}body.home main{padding:0}body.home #stage{border-radius:0;box-shadow:none}#start{width:460px;border-radius:28px 0 0 28px;padding:44px 32px;display:flex;flex-direction:column;justify-content:center}.sttop{left:48px;top:44px}#st-rooms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0;padding:0;overflow:visible}#st-rooms button{width:auto;min-width:0}#st-rooms img{width:100%;height:auto;aspect-ratio:4/3}}
+
+#ver{text-align:center;margin:16px 0 0}

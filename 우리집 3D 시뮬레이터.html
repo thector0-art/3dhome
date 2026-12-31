@@ -107,6 +107,8 @@ body:not(.home) #start,body.home>:is(.tb,#mob),body.home :is(#side,#insp,#vw,#tr
 #st-rooms{display:flex;gap:10px;overflow-x:auto;margin:0 -20px;padding:0 20px 4px;scrollbar-width:none}#st-rooms button{flex:none;width:138px;padding:0;border:0;background:none;text-align:left}#st-rooms img{display:block;width:138px;height:103px;object-fit:cover;border-radius:16px;background:var(--fill)}#st-rooms span{display:block;font-size:15px;font-weight:600;margin:6px 2px 0}
 @media(max-width:900px){.sttop{left:24px;right:20px;top:26px;display:flex;align-items:center;gap:14px}.sttop h1{flex:none;font-size:34px}.sttop select{margin:0 0 0 auto;min-width:0}}
 @media(min-width:901px){body.home{flex-direction:row}body.home main{padding:0}body.home #stage{border-radius:0;box-shadow:none}#start{width:460px;border-radius:28px 0 0 28px;padding:44px 32px;display:flex;flex-direction:column;justify-content:center}.sttop{left:48px;top:44px}#st-rooms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0;padding:0;overflow:visible}#st-rooms button{width:auto;min-width:0}#st-rooms img{width:100%;height:auto;aspect-ratio:4/3}}
+
+#ver{text-align:center;margin:16px 0 0}
 </style>
 <style>/* 화면 꾸밈 (두 앱이 같은 파일을 씁니다). style.css 다음에 읽습니다 */
 :root{--ink:#16233f;--sub:#56647f;--line:#dde5f1;--fill:#f0f4fb;--acc:#2f5fe0;--soft:#e6eeff;--lift:0 4px 16px #16233f1f}
@@ -196,6 +198,7 @@ button,select,input{border-radius:12px}button:hover{background:var(--soft)}butto
   <button id="st-go" class="go" data-ic="move"><span><b>이어서 배치하기</b><small></small></span></button>
   <h2>방 들어가 보기</h2><div id="st-rooms"></div>
   <div class="tri"><button data-st="plan" data-ic="plan"><span>도면 보기</span></button><button data-st="sun" data-ic="sun"><span>햇빛·조명</span></button><button data-st="add" data-ic="add"><span>가구 추가</span></button></div>
+  <p id="ver" class="note"></p>
 </section>
 <nav id="mob"><button data-tab="move" data-ic="move">배치</button><button data-tab="add" data-ic="add">추가</button><button data-tab="list" data-ic="list">목록</button><button data-tab="check" data-ic="check">점검</button><button data-tab="set" data-ic="set">설정</button></nav>
 <div id="pop" hidden></div>
@@ -6195,8 +6198,10 @@ function renderSide(force){ renderCard(); PH.tab(tab); $$('[data-tab]').forEach(
     <h3>마감</h3><label>바닥<select id="floor">${Object.entries(FLOORS).filter(([k])=>!['deck','deckd','mat'].includes(k)).map(([k,f])=>`<option value="${k}" ${k===house.floor?'selected':''}>${f.name}</option>`).join('')}</select></label><div class="grid3" style="grid-template-columns:1fr 1fr"><label>벽 색<input id="wallc" type="color" value="${house.wall}"></label><label>TV 벽 색<input id="accc" type="color" value="${house.accent}"></label></div>
     <h3>화면</h3><label>3D 벽 표시<select id="walls">${[['auto','앞쪽 벽 자동 숨김'],['full','모두 표시'],['low','바닥 선만']].map(([k,n])=>`<option value="${k}" ${opts.walls===k?'selected':''}>${n}</option>`).join('')}</select></label><label>걸어보기 눈높이<select id="eye">${[[1.6,'어른 (160cm)'],[1.25,'초등학생 (125cm)'],[1,'유아 (100cm)']].map(([k,n])=>`<option value="${k}" ${+opts.eye===k?'selected':''}>${n}</option>`).join('')}</select></label>
     <div class="row"><button id="golx">햇빛·밤 조명 보기</button></div><p class="note">3D나 걸어보기에서 문을 누르면 열고 닫을 수 있습니다.</p><label class="chk"><input id="snap" type="checkbox" ${opts.snap?'checked':''}>벽·가구에 자석처럼 붙이기</label><label class="chk"><input id="names" type="checkbox" ${opts.names?'checked':''}>이름 표시</label><div class="row"><button id="home">화면 처음 위치</button><button id="shot">화면 저장</button></div>
-    ${appHTML()}<h3>백업</h3><div class="row"><button id="exp">파일로 저장</button><button id="imp">파일 불러오기</button></div><input id="impf" type="file" accept=".json,application/json" hidden><p class="note" id="syncnote">${syncText}</p>`; }
+    ${appHTML()}<h3>백업</h3><div class="row"><button id="exp">파일로 저장</button><button id="imp">파일 불러오기</button></div><input id="impf" type="file" accept=".json,application/json" hidden><p class="note" id="syncnote">${syncText}</p><h3>앱 정보</h3><p class="note">우리집 3D 버전 ${APP_VER} (${APP_DAY})</p>`; }
   P.scrollTop=same?top:0; }
+const APP_VER='1.4', APP_DAY='2026년 12월 30일'; // 설치 앱 AndroidManifest.xml 의 versionName 과 같아야 함
+$('#ver').textContent=`우리집 3D 버전 ${APP_VER}`;
 let search='', syncText='배치안은 이 기기에 자동 저장됩니다.';
 function renderInsp(){ const i=!comparing&&selItem(), E=$('#insp'); if(!i){ if(!E.hidden){E.hidden=true; fit(); VW.panel();} return; } const was=E.hidden; E.hidden=false; VW.panel(); const my=issues.filter(q=>q.a===i||q.b===i); const L=i.lock?'disabled':'';
   E.innerHTML=`<div class="row" style="margin-top:0;align-items:center;flex-wrap:nowrap"><h2 style="flex:1;margin:0">${esc(i.n)}</h2><button data-act="close" style="flex:0">닫기</button></div>${my.map(q=>`<p class="warn">${esc(q.a===i?q.t:`'${q.a.n}'와(과) 겹침`)}</p>`).join('')}
