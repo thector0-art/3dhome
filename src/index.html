@@ -17,7 +17,7 @@
   <div class="plans"><select id="plan-select" aria-label="배치안 선택"></select><button id="plan-menu" aria-label="배치안 관리" aria-expanded="false" data-ic="dots"><span>관리</span></button></div>
   <div class="seg" role="group" aria-label="보기 방식"><button data-view="2d">도면</button><button data-view="3d">3D</button><button data-view="walk" aria-label="걸어보기"><i>걸어보기</i><b class="mob-only">걷기</b></button></div>
   <div class="hist"><button id="undo" title="되돌리기 (Ctrl+Z)" aria-label="되돌리기" data-ic="undo"><span>되돌리기</span></button><button id="redo" title="다시 하기 (Ctrl+Y)" aria-label="다시" data-ic="redo"><span>다시</span></button></div>
-  <div class="tools"><button id="vwbtn" title="투시 방식과 카메라 시점 바꾸기" aria-label="3D 시점" data-ic="cube"><span>시점</span></button><button id="lxbtn" title="시간대별 햇빛과 밤 조명 보기" aria-label="햇빛·조명" data-ic="sun"><span>햇빛</span></button><button id="measure" title="두 점을 찍어 거리 재기" aria-label="줄자" data-ic="rule"><span>줄자</span></button><button id="compare" title="현재 배치와 번갈아 보기" aria-label="현재와 비교" data-ic="swap"><span>비교</span></button><button id="tturn" class="mob-only" title="집을 가로나 세로로 돌려 보기" aria-label="집 돌리기" data-ic="turn"><span>돌리기</span></button><button id="tfold" class="mob-only" aria-expanded="false" data-ic="tool"><span>도구</span></button><button id="tbig" class="mob-only" title="메뉴를 숨기고 집만 크게 보기" aria-label="크게 보기" data-ic="big"><span>크게</span></button></div>
+  <div class="tools"><button id="vwbtn" title="투시 방식과 카메라 시점 바꾸기" aria-label="3D 시점" data-ic="cube"><span>시점</span></button><button id="lxbtn" title="시간대별 햇빛과 밤 조명 보기" aria-label="햇빛·조명" data-ic="sun"><span>햇빛</span></button><button id="wpbtn" title="방이나 벽마다 벽지와 색 바꾸기" aria-label="도배·벽 색"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h13v5H4zM17 6.500h3.500V12H11v3M9.500 15h3v6h-3z"/></svg><span>도배</span></button><button id="measure" title="두 점을 찍어 거리 재기" aria-label="줄자" data-ic="rule"><span>줄자</span></button><button id="compare" title="현재 배치와 번갈아 보기" aria-label="현재와 비교" data-ic="swap"><span>비교</span></button><button id="tturn" class="mob-only" title="집을 가로나 세로로 돌려 보기" aria-label="집 돌리기" data-ic="turn"><span>돌리기</span></button><button id="tfold" class="mob-only" aria-expanded="false" data-ic="tool"><span>도구</span></button><button id="tbig" class="mob-only" title="메뉴를 숨기고 집만 크게 보기" aria-label="크게 보기" data-ic="big"><span>크게</span></button></div>
   <span id="status" role="status"></span>
 </header>
 <main>
@@ -55,6 +55,7 @@
 <script src="corridor.js"></script>
 <script src="arrange.js"></script>
 <script src="shop.js"></script>
+<script src="wall.js"></script>
 <script src="skin.js"></script>
 <script src="light.js"></script>
 <script src="view3d.js"></script>

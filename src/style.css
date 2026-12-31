@@ -100,3 +100,10 @@ body:not(.home) #start,body.home>:is(.tb,#mob),body.home :is(#side,#insp,#vw,#tr
 @media(min-width:901px){body.home{flex-direction:row}body.home main{padding:0}body.home #stage{border-radius:0;box-shadow:none}#start{width:460px;border-radius:28px 0 0 28px;padding:44px 32px;display:flex;flex-direction:column;justify-content:center}.sttop{left:48px;top:44px}#st-rooms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0;padding:0;overflow:visible}#st-rooms button{width:auto;min-width:0}#st-rooms img{width:100%;height:auto;aspect-ratio:4/3}}
 
 #ver{text-align:center;margin:16px 0 0}
+
+#wpbtn{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.wpc{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}.wpc button{min-height:44px;padding:0 12px}.wpc small{margin-left:5px;opacity:.75;font-size:13px}
+.wpp{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px}.wpp button{display:flex;flex-direction:column;gap:5px;min-width:0;padding:5px 5px 7px;font-size:13px;white-space:normal}.wpp i{display:block;width:100%;height:46px;border-radius:8px;border:1px solid var(--line);background-blend-mode:multiply}
+.wps{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}.wps button{min-width:0;height:44px;padding:0;border:1px solid #0002}
+.wpp button[aria-pressed=true],.wpp button[aria-pressed=true]:hover{filter:none;background:var(--soft);color:inherit;box-shadow:0 0 0 2px var(--acc)}.wps button[aria-pressed=true]{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--acc)}
+@media(max-width:900px){.wpp{display:flex;overflow-x:auto;margin:0 -14px;padding:4px 14px 8px;scrollbar-width:none}.wpp button{flex:0 0 78px}}
