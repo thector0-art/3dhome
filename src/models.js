@@ -375,6 +375,8 @@ function buildModel(it) {
       R(w*.95,.1,.15,0,.37,-d*.29,k,.03); const l=C(1,.02,0,0,0,k); l.scale.set(w*.44,.02,.24); l.rotation.x=Math.PI/2-.12; l.position.set(0,.68,-d*.37); B(.08,.1,.002,.03,.6,-d*.37+.032,'#d9dcdd'); R(.05,.03,.24,-w*.5,.42,.0,'#fbfbfa',.01); for(let q=0;q<6;q++) B(.008,.002,.008,-w*.5+(q%2-.5)*.02,.451,-.08+Math.floor(q/2)*.05,'#9aa3a8'); return; }
       R(w,h,d*.27,0,0,-d/2+d*.135,c,.04); const o=C(1,.38,0,0,d*.12,c); o.scale.set(w*.44,.38,d*.36); const q=C(1,.03,0,.38,d*.12,'#f1f1f0'); q.scale.set(w*.47,.03,d*.38); },
   };
+  if(it.parts?.length&&!it.po&&it.k!=='photo') return Make3D.model(it,g,add);
+  if(it.face===1&&it.img&&it.k!=='photo') return Make3D.faced(it,g,add);
   (K[it.k] || K.box)();
   return g;
 }

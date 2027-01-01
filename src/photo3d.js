@@ -1,0 +1,88 @@
+/* 사진으로 배치하기(기기 안에서 계산): 사진을 종류별로 나누고 → 도면의 벽·창문과 맞춰 찍은 자리를 찾고 → 가구 윤곽에 치수를 아는 상자를 맞춤. 사진은 기기 밖으로 나가지 않음
+   모델: Google DeepLab v3+ MobileNetV2 (ADE20K 학습, Apache License 2.0). segdata.js 는 그 가중치를 8비트로 줄인 것 */
+/* 실내 사진을 150종으로 나누는 모델(DeepLab v3+ MobileNetV2, ADE20K)을 자바스크립트만으로 계산 */
+function SegNet(prog,buf){ let E=null; try{ E=new WebAssembly.Instance(new WebAssembly.Module(Uint8Array.from(atob('AGFzbQEAAAABEwJgCH9/f39/f39/AGAEf39/fwADAwIAAQUEAQCACAcPAwFtAgACcHcAAAJkdwABCs0EAv4DAgl/BnsgBUECdCEIIAhBAmwhCSAIQQNsIQoCQANAIARFDQEgBiELIAEhDyACIRADQP0MAAAAAAAAAAAAAAAAAAAAACESIBIhEyASIRQgEiEVIAAhDCAPIQ0gACAIaiEOA0AgDP0ABAAhESASIBEgDf0ABAD95gH95AEhEiATIBEgDSAIav0ABAD95gH95AEhEyAUIBEgDSAJav0ABAD95gH95AEhFCAVIBEgDSAKav0ABAD95gH95AEhFSANQRBqIQ0gDEEQaiEMIAwgDkkNAAsgEiAT/Q0AAQIDEBESEwgJCgsYGRobIBIgE/0NBAUGBxQVFhcMDQ4PHB0eH/3kAf0MAAAAAAAAAAAAAAAAAAAAAP3kASEWIBQgFf0NAAECAxAREhMICQoLGBkaGyAUIBX9DQQFBgcUFRYXDA0ODxwdHh/95AEhFCAWIBT9DQABAgMEBQYHEBESExQVFhcgFiAU/Q0ICQoLDA0ODxgZGhscHR4f/eQBIBD9AAQA/eQBIRYgBwRAIBb9DAAAAAAAAAAAAAAAAAAAAAD96QEhFgsgB0EGRgRAIBb9DAAAwEAAAMBAAADAQAAAwED96AEhFgsgAyAW/QsEACADQRBqIQMgEEEQaiEQIA8gCEECdGohDyALQQRrIgsNAAsgACAIaiEAIARBAWshBAwACwsLSwEBfyAAIANBAnRqIQQDQCACIAL9AAQAIAD9AAQAIAH9AAQA/eYB/eQB/QsEACAAQRBqIQAgAUEQaiEBIAJBEGohAiAAIARJDQALCw=='),c=>c.charCodeAt(0)))).exports; }catch{} const L={}; let o=0; for(const [n,dw,k,ci,co,st,rt] of prog){ const s=new Float32Array(buf,o,co),b=new Float32Array(buf,o+=4*co,co); o+=4*co; const m=dw?k*k*co:co*k*k*ci,q=new Int8Array(buf,o,m); o+=m; o+=(4-o%4)%4; const w=new Float32Array(m); if(dw) for(let i=0;i<m;i++) w[i]=q[i]*s[i%co]; else { const z=m/co; for(let c=0;c<co;c++) for(let i=0;i<z;i++) w[c*z+i]=q[c*z+i]*s[c]; } L[n]={dw,k,ci,co,st,rt,w,b}; }
+ const act=(v,a)=>{ if(a) for(let i=0;i<v.length;i++) v[i]=v[i]<0?0:a===6&&v[i]>6?6:v[i]; };
+ function run(n,x,a){ const {dw,k,ci,co,st,rt,w,b}=L[n],W=Math.ceil(x.w/st),H=Math.ceil(x.h/st),d=new Float32Array(W*H*co),v=x.d,p=(k-1)/2;
+  if(E&&(dw||k===1)){ const R=(co+3)&~3,F=new Float32Array(E.m.buffer),M=W*H; let p0=4; const put=(a,n)=>{ const at=p0; F.set(a,at); p0+=(n+3)&~3; return at*4; };
+    if(!dw){ F.fill(0,p0,p0+R*ci); const w0=put(w,R*ci); F.fill(0,p0,p0+R); const b0=put(b,R), x0=put(v,v.length), d0=p0*4; if(d0/4+M*R<=F.length){ E.pw(x0,w0,b0,d0,M,ci,R,a); if(R===co) d.set(F.subarray(d0/4,d0/4+M*co)); else for(let m=0;m<M;m++) d.set(F.subarray(d0/4+m*R,d0/4+m*R+co),m*co); return {w:W,h:H,c:co,d}; } }
+    else { const w0=put(w,w.length), x0=put(v,v.length), d0=p0*4; if(d0/4+M*co<=F.length){ for(let y=0;y<H;y++) for(let X=0;X<W;X++){ const t=d0+(y*W+X)*co*4; F.set(b,t/4); for(let j=0;j<k;j++){ const Y=y*st+(j-p)*rt; if(Y<0||Y>=x.h) continue; for(let i=0;i<k;i++){ const Q=X*st+(i-p)*rt; if(Q<0||Q>=x.w) continue; E.dw(x0+(Y*x.w+Q)*co*4,w0+(j*k+i)*co*4,t,co); } } } d.set(F.subarray(d0/4,d0/4+M*co)); act(d,a); return {w:W,h:H,c:co,d}; } } }
+  if(dw){ for(let y=0;y<H;y++) for(let X=0;X<W;X++){ const t=(y*W+X)*co; for(let c=0;c<co;c++) d[t+c]=b[c]; for(let j=0;j<k;j++){ const Y=y*st+(j-p)*rt; if(Y<0||Y>=x.h) continue; for(let i=0;i<k;i++){ const Q=X*st+(i-p)*rt; if(Q<0||Q>=x.w) continue; const f=(Y*x.w+Q)*co,e=(j*k+i)*co; for(let c=0;c<co;c++) d[t+c]+=v[f+c]*w[e+c]; } } } }
+  else if(k===1){ const M=W*H,B=ci&~3; let m=0; for(;m+1<M;m+=2){ const f=m*ci,g=f+ci,t=m*co; for(let c=0;c<co;c++){ const e=c*ci; let s0=b[c],s1=s0; for(let i=0;i<B;i+=4){ const w0=w[e+i],w1=w[e+i+1],w2=w[e+i+2],w3=w[e+i+3]; s0+=v[f+i]*w0+v[f+i+1]*w1+v[f+i+2]*w2+v[f+i+3]*w3; s1+=v[g+i]*w0+v[g+i+1]*w1+v[g+i+2]*w2+v[g+i+3]*w3; } for(let i=B;i<ci;i++){ s0+=v[f+i]*w[e+i]; s1+=v[g+i]*w[e+i]; } d[t+c]=s0; d[t+co+c]=s1; } } for(;m<M;m++) for(let c=0;c<co;c++){ let s=b[c]; for(let i=0;i<ci;i++) s+=v[m*ci+i]*w[c*ci+i]; d[m*co+c]=s; } }
+  else for(let y=0;y<H;y++) for(let X=0;X<W;X++) for(let c=0;c<co;c++){ let s=b[c]; for(let j=0;j<k;j++){ const Y=y*st+j-p; if(Y<0||Y>=x.h) continue; for(let i=0;i<k;i++){ const Q=X*st+i-p; if(Q<0||Q>=x.w) continue; const f=(Y*x.w+Q)*ci,e=((c*k+j)*k+i)*ci; for(let q=0;q<ci;q++) s+=v[f+q]*w[e+q]; } } d[(y*W+X)*co+c]=s; }
+  act(d,a); return {w:W,h:H,c:co,d}; }
+ const size=(x,W,H)=>{ if(x.w===W&&x.h===H) return x; const c=x.c,d=new Float32Array(W*H*c),fx=W>1?(x.w-1)/(W-1):0,fy=H>1?(x.h-1)/(H-1):0; for(let y=0;y<H;y++){ const Y=y*fy,y0=Math.floor(Y),y1=Math.min(x.h-1,y0+1),v=Y-y0; for(let X=0;X<W;X++){ const Q=X*fx,x0=Math.floor(Q),x1=Math.min(x.w-1,x0+1),u=Q-x0,a=(y0*x.w+x0)*c,b=(y0*x.w+x1)*c,e=(y1*x.w+x0)*c,f=(y1*x.w+x1)*c,t=(y*W+X)*c; for(let i=0;i<c;i++) d[t+i]=(x.d[a+i]*(1-u)+x.d[b+i]*u)*(1-v)+(x.d[e+i]*(1-u)+x.d[f+i]*u)*v; } } return {w:W,h:H,c,d}; };
+ const cat=(a,b)=>{ const c=a.c+b.c,n=a.w*a.h,d=new Float32Array(n*c); for(let i=0;i<n;i++){ d.set(a.d.subarray(i*a.c,(i+1)*a.c),i*c); d.set(b.d.subarray(i*b.c,(i+1)*b.c),i*c+a.c); } return {w:a.w,h:a.h,c,d}; };
+ /* rgba: 가로 w 세로 h (둘 다 16의 배수+1) 화소. 결과는 1/4 크기의 종류 번호 */
+ return (rgba,w,h,tick)=>{ const n=w*h,d=new Float32Array(n*3); for(let i=0;i<n;i++) for(let c=0;c<3;c++) d[i*3+c]=rgba[i*4+c]/127.5-1; let x=run('Conv',{w,h,c:3,d},6),low; x=run('expanded_conv/dw',x,6); x=run('expanded_conv/project',x,0);
+  for(let i=1;i<=16;i++){ const N='expanded_conv_'+i,y=x; let z=run(N+'/expand',x,6); z=run(N+'/dw',z,6); if(i===2) low=z; z=run(N+'/project',z,0); if(z.c===y.c&&z.w===y.w) for(let q=0;q<z.d.length;q++) z.d[q]+=y.d[q]; x=z; tick&&tick(i/22); }
+  const m=new Float32Array(x.c); for(let i=0;i<x.d.length;i++) m[i%x.c]+=x.d[i]; for(let i=0;i<m.length;i++) m[i]/=x.w*x.h; const pool=size(run('image_pooling',{w:1,h:1,c:x.c,d:m},1),x.w,x.h); x=run('concat_projection',cat(pool,run('aspp0',x,1)),1); low=run('decoder/feature_projection0',low,1); tick&&tick(17/22);
+  x=cat(size(x,low.w,low.h),low); for(const q of [0,1]){ x=run(`decoder/decoder_conv${q}_depthwise/depthwise`,x,1); x=run(`decoder/decoder_conv${q}_pointwise`,x,1); tick&&tick((19+q)/22); } x=run('logits/semantic',x,0);
+  const out=new Uint8Array(x.w*x.h); for(let i=0;i<out.length;i++){ let b=0,v=-1e9; for(let c=0;c<151;c++){ const s=x.d[i*151+c]; if(s>v){v=s;b=c;} } out[i]=b; } return {w:x.w,h:x.h,s:out}; }; }
+
+/* 사진 한 장에서 찍은 자리 찾기. seg: 가로 W 세로 H 의 종류 번호(ADE20K). room: {walls,H(천장 m),cells:[[x,z]...]} */
+function PoseLib(){
+ const T=2*Math.PI,NA=360; const F=1,W=2,C=3,N=4,D=5,O=0;
+ const G=new Uint8Array(151); for(const c of [4,29,14,53,55]) G[c]=F; for(const c of [1,2,43,23,101,44,83,145]) G[c]=W; for(const c of [6,86]) G[c]=C; for(const c of [9,3,64,19,59]) G[c]=N; G[15]=D;
+ // 점수표 [도면 쪽][사진 쪽 O,F,W,C,N,D]
+ const L={[F]:[0,1,-1,-2,-1.2,-.8],[W]:[-.1,-1.2,.6,-1,-.7,.1],[C]:[-.9,-2,-.5,1,-.8,-1],[N]:[-.1,-1.2,-.5,-1,1.3,-.2],[D]:[-.1,-.3,-.1,-1,-.1,1]};
+ function sweep(R,x,z){ const S=new Array(NA); for(let k=0;k<NA;k++){ const a=k/NA*T,dx=Math.sin(a),dz=Math.cos(a),h=[]; for(const w of R.walls){ const d=w.hz?dz:dx,o=w.hz?z:x; if(Math.abs(d)<1e-6) continue; const f=w.fixed-Math.sign(d)*w.t/2,t=(f-o)/d; if(t<=.03) continue; const p=w.hz?x+dx*t:z+dz*t; if(p<w.a-w.t/2||p>w.b+w.t/2) continue; const op=w.ops.find(q=>p>q.a&&p<q.b); h.push([t,op]); } h.sort((p,q)=>p[0]-q[0]); const e=h.findIndex(q=>!q[1]||q[1].t!=='open'); S[k]=e<0?h:h.slice(0,e+1); } return S; }
+ const cls=(S,ce,H,el)=>{ // el=tan(고도)
+  for(const [t,op] of S){ const y=ce+el*t; if(y<0) return F; if(y>H) return C; if(!op) return W; if(op.t==='open'){ if(y>(op.head||9)) return W; continue; } if(y>=(op.sill||0)&&y<=op.head) return op.t==='win'||op.t==='slide'||op.t==='glass'?N:D; return W; } return el<0?F:el>0?C:W; };
+ function grid(seg,w,h,nx){ const ny=Math.round(nx*h/w),g=new Uint8Array(nx*ny); for(let j=0;j<ny;j++) for(let i=0;i<nx;i++){ const c=[0,0,0,0,0,0]; for(let b=0;b<3;b++) for(let a=0;a<3;a++) c[G[seg[Math.min(h-1,Math.floor((j+(b+.5)/3)*h/ny))*w+Math.min(w-1,Math.floor((i+(a+.5)/3)*w/nx))]]]++; let m=0; for(let k=1;k<6;k++) if(c[k]>c[m]) m=k; g[j*nx+i]=m; } return {g,nx,ny}; }
+ // 화면 점(-1..1) → 방위 차이와 tan(고도). f: 긴 변 절반 대비 초점거리
+ function rays(q,asp,f,pitch){ const n=q.nx*q.ny,A=new Float32Array(n),E=new Float32Array(n),cp=Math.cos(pitch),sp=Math.sin(pitch),X=asp>1?1:asp,Y=asp>1?1/asp:1; for(let j=0;j<q.ny;j++) for(let i=0;i<q.nx;i++){ const u=((i+.5)/q.nx*2-1)*X,v=(1-(j+.5)/q.ny*2)*Y, y=v*cp+f*sp, d=f*cp-v*sp; A[j*q.nx+i]=d>0?Math.atan2(-u,d):9; E[j*q.nx+i]=d>0?y/Math.hypot(u,d):99*Math.sign(y); } return {A,E}; }
+ function score(q,S,ce,H,ry,yaw,st=1){ let s=0; for(let k=0;k<q.g.length;k+=st){ let a=Math.round((yaw+ry.A[k])/T*NA)%NA; if(a<0) a+=NA; s+=L[cls(S[a],ce,H,ry.E[k])][q.g[k]]; } return s*st/q.g.length; }
+ const FS=[.95,1.25,1.7], PS=[-.45,-.25,-.08,.08];
+ function find(seg,w,h,R,o={}){ const asp=w/h,lo=grid(seg,w,h,asp>1?20:12),hi=grid(seg,w,h,asp>1?56:32); const cand=[]; const RY=FS.flatMap(f=>PS.map(p=>({f,p,...rays(lo,asp,f,p)})));
+  for(const [x,z] of R.cells){ const S=sweep(R,x,z); for(const r of RY) for(let y=0;y<T;y+=T/30){ const s=score(lo,S,1.4,R.H,r,y); if(cand.length<400||s>cand[cand.length-1].s){ cand.push({s,x,z,f:r.f,p:r.p,y,ce:1.4}); if(cand.length>800){ cand.sort((a,b)=>b.s-a.s); cand.length=400; } } } }
+  cand.sort((a,b)=>b.s-a.s); const near=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z)<.8&&Math.abs(Math.atan2(Math.sin(a.y-b.y),Math.cos(a.y-b.y)))<.5; const top=[]; for(const c of cand){ if(top.filter(t=>near(t,c)).length<2) top.push(c); if(top.length>=24) break; }
+  const ok=(x,z)=>R.cells.some(c=>Math.abs(c[0]-x)<.3&&Math.abs(c[1]-z)<.3);
+  const ev=c=>score(hi,sweep(R,c.x,c.z),c.ce,R.H,rays(hi,asp,c.f,c.p),c.y);
+  for(const c of top){ c.s=ev(c); let st=[.25,.25,.12,.08,.12,.15]; const K=['x','z','y','p','f','ce']; for(let it=0;it<7;it++){ let up=false; K.forEach((k,n)=>{ for(const d of [st[n],-st[n]]){ const e={...c,[k]:c[k]+d}; if(e.f<.8||e.f>2.4||e.ce<.9||e.ce>1.75||Math.abs(e.p)>.75||!ok(e.x,e.z)) continue; e.s=ev(e); if(e.s>c.s+1e-5){ Object.assign(c,e); up=true; break; } } }); if(!up) st=st.map(v=>v/2); if(st[0]<.03) break; } }
+  top.sort((a,b)=>b.s-a.s); const out=[]; for(const c of top) if(!out.some(t=>near(t,c))) out.push(c); return out.slice(0,4); }
+ // 3차원 점 → 사진 0..1
+ function proj(c,asp,x,y,z){ const dx=x-c.x,dz=z-c.z,dy=y-c.ce,s=Math.sin(c.y),k=Math.cos(c.y),r=-(dx*k-dz*s),d0=dx*s+dz*k,cp=Math.cos(c.p),sp=Math.sin(c.p),d=d0*cp+dy*sp,v=dy*cp-d0*sp; if(d<.05) return null; const X=asp>1?1:asp,Y=asp>1?1/asp:1; return [(r*c.f/d/X+1)/2,(1-v*c.f/d/Y)/2]; }
+ return {find,proj,sweep,cls,G};
+}
+/* 가구 윤곽에 치수를 아는 상자를 맞춰 도면 위 자리·방향을 구함 */
+function FitLib(){
+ const K=[ // [모델 종류들, 최소 넓이, 후보 [k,이름,w,d,h], 벽에 붙는 가구인지]
+  {id:'bed',c:[8,58,132,118],min:.03,wall:1,L:[['bed','싱글 침대',100,205,60],['bed','퀸 침대',155,208,60,.06],['bed','킹 침대',172,208,60]]},
+  {id:'sofa',c:[24,31,40,32,98],min:.025,wall:1,L:[['sofa','3인 소파',210,95,80,.04],['sofa','2인 소파',160,90,80],['sofa','4인 소파',280,100,80],['armchair','1인 라운지 체어',75,80,80]]},
+  {id:'shelf',c:[25,63,68],min:.02,wall:1,L:[['shelf','책장',80,30,120],['shelf','높은 책장',80,30,195],['shelf','낮은 책장',120,35,80],['shelf','넓은 책장',160,30,195]]},
+  {id:'closet',c:[36],min:.03,wall:1,L:[['closet','옷장 100',100,60,200],['closet','붙박이장 240',240,62,230]]},
+  {id:'drawers',c:[45,11],min:.02,wall:1,L:[['drawers','서랍장 80',80,45,90],['drawers','와이드 서랍장',120,45,80],['lowcab','거실장',180,40,45]]},
+  {id:'table',c:[16],min:.02,L:[['table','식탁 4인',120,75,74],['table','식탁 6인',180,90,74],['table','소파 테이블',120,60,40]]},
+  {id:'coffee',c:[65],min:.01,L:[['table','소파 테이블',120,60,40],['otable','원형 테이블',80,80,40]]},
+  {id:'desk',c:[34],min:.015,wall:1,L:[['desk','책상 120',120,60,73],['desk','책상 140',140,70,73]]},
+  {id:'chair',c:[20,76],min:.008,max:4,L:[['chair','의자',48,50,85]]},
+  {id:'fridge',c:[51],min:.02,wall:1,L:[['fridge','냉장고',91,85,182]]},
+ ];
+ function comps(seg,w,h){ const nw=w>h?80:48,nh=Math.round(nw*h/w),g=new Uint8Array(nw*nh); for(let j=0;j<nh;j++)for(let i=0;i<nw;i++) g[j*nw+i]=seg[Math.floor((j+.5)*h/nh)*w+Math.floor((i+.5)*w/nw)];
+  const out=[]; for(const t of K){ const M=new Uint8Array(nw*nh); for(let i=0;i<g.length;i++) M[i]=t.c.includes(g[i])?1:0; const seen=new Uint8Array(g.length),L=[]; for(let i=0;i<g.length;i++) if(M[i]&&!seen[i]){ const q=[i];seen[i]=1; for(let n=0;n<q.length;n++){ const c=q[n],x=c%nw,y=(c-x)/nw; for(let b=-2;b<=2;b++)for(let a=-2;a<=2;a++){ const X=x+a,Y=y+b,k=Y*nw+X; if(X>=0&&Y>=0&&X<nw&&Y<nh&&M[k]&&!seen[k]){seen[k]=1;q.push(k);} } } if(q.length>=t.min*g.length) L.push(q); } L.sort((a,b)=>b.length-a.length); for(const q of L.slice(0,t.max||3)) out.push({t,px:q}); }
+  return {g,nw,nh,out}; }
+ const hull=P=>{ P=P.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]); const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]),h=[]; for(const Q of [P,P.slice().reverse()]){ const s=h.length; for(const p of Q){ while(h.length>=s+2&&cr(h[h.length-2],h[h.length-1],p)<=0) h.pop(); h.push(p);} h.pop(); } return h; };
+ function fit(P,cam,seg,w,h,R){ const C=comps(seg,w,h),asp=w/h,{nw,nh,g}=C,res=[]; const bg=new Uint8Array(151).fill(0); for(let c=0;c<151;c++) bg[c]=P.G[c]?1:0;
+  for(const o of C.out){ const M=new Uint8Array(nw*nh); let x0=1e9,x1=-1,y0=1e9,y1=-1; for(const k of o.px){ M[k]=1; const x=k%nw,y=(k-x)/nw; x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y); }
+   const val=(L,x,z,r)=>{ const s=Math.sin(r*Math.PI/180),c=Math.cos(r*Math.PI/180),a=L[2]/200,b=L[3]/200,Q=[]; const V=[[-a,-b],[a,-b],[a,b],[-a,b]].map(([u,v])=>[x+u*c+v*s,z-u*s+v*c]); if(!V.every(v=>R.inside(v[0],v[1]))) return -1; for(const [X,Z] of V) for(const y of [0,L[4]/100]){ const p=P.proj(cam,asp,X,y,Z); if(!p) return -1; Q.push([p[0]*nw,p[1]*nh]); }
+    const H=hull(Q); let inn=0,bad=0; const Y0=Math.max(0,Math.floor(Math.min(...H.map(p=>p[1])))),Y1=Math.min(nh-1,Math.ceil(Math.max(...H.map(p=>p[1])))); for(let j=Y0;j<=Y1;j++){ const yy=j+.5; let l=1e9,q=-1e9; for(let n=0;n<H.length;n++){ const p=H[n],e=H[(n+1)%H.length]; if((p[1]<=yy)!==(e[1]<=yy)){ const xx=p[0]+(yy-p[1])/(e[1]-p[1])*(e[0]-p[0]); l=Math.min(l,xx);q=Math.max(q,xx);} } for(let i=Math.max(0,Math.round(l));i<Math.min(nw,Math.round(q));i++){ const k=j*nw+i; if(M[k]) inn++; else bad+=bg[g[k]]?(P.G[g[k]]===1?1:.7):.3; } }
+    let v=inn/(o.px.length+bad); v+=L[5]||0; if(o.t.wall){ const m=b+.12; if(!R.inside(x-s*m,z-c*m)) v+=.06; } return v; };
+   let best=null; for(const [x,z] of R.fine){ const p=P.proj(cam,asp,x,.4,z); if(!p||p[0]*nw<x0-4||p[0]*nw>x1+4||p[1]*nh<y0-4||p[1]*nh>y1+8) continue; for(const L of o.t.L) for(const r of [0,90,180,270]){ const v=val(L,x,z,r); if(!best||v>best.v) best={v,L,x,z,r}; } }
+   if(!best||best.v<.2) continue; for(let st=.12;st>.02;st/=2) for(let n=0;n<6;n++){ let up=0; for(const [a,b] of [[st,0],[-st,0],[0,st],[0,-st]]){ const v=val(best.L,best.x+a,best.z+b,best.r); if(v>best.v){ best={...best,v,x:best.x+a,z:best.z+b}; up=1; } } if(!up) break; }
+   res.push({id:o.t.id,area:o.px.length/g.length,...best}); }
+  return res; }
+ return {fit,K};
+}
+/* 일감 하나 처리. seg: 사진 나누기, find: 찍은 자리 후보와 자리마다 맞춘 가구 */
+function PhotoWork(){ let net=null; const P=PoseLib(), F=FitLib(); return (m,tick)=>{
+  if(m.type==='seg'){ if(!net){ const s=atob(m.data),b=new Uint8Array(s.length); for(let i=0;i<b.length;i++) b[i]=s.charCodeAt(i); net=SegNet(m.prog,b.buffer); } return net(m.rgba,m.w,m.h,tick); }
+  const R=m.R, asp=m.w/m.h; R.inside=(x,z)=>R.rects.some(r=>x>r[0]&&x<r[2]&&z>r[1]&&z<r[3])&&!R.solid.some(r=>x>r.x0&&x<r.x1&&z>r.z0&&z<r.z1); if(m.at){ const N=R.cells.filter(c=>Math.hypot(c[0]-m.at[0],c[1]-m.at[1])<.9); if(N.length) R.cells=N; }
+  return P.find(m.s,m.w,m.h,R).filter(c=>c.s>.12).map(c=>{ const line=[], S=P.sweep(R,c.x,c.z); let v=null; for(let k=0;k<=360;k++){ const h=S[k%360],e=h[h.length-1]; if(!e){ v=null; continue; } const a=k*Math.PI/180,q=[c.x+Math.sin(a)*e[0],c.z+Math.cos(a)*e[0]]; if(v&&Math.hypot(q[0]-v[0],q[1]-v[1])<.7) for(const y of [0,R.H]){ const s=P.proj(c,asp,v[0],y,v[1]),t=P.proj(c,asp,q[0],y,q[1]); if(s&&t&&Math.max(...s.map(Math.abs),...t.map(Math.abs))<3) line.push([...s,...t]); } v=q; }
+    const items=F.fit(P,c,m.s,m.w,m.h,R).map(i=>{ const s=Math.sin(i.r*Math.PI/180),k=Math.cos(i.r*Math.PI/180),a=i.L[2]/200,b=i.L[3]/200,V=[[-a,-b],[a,-b],[a,b],[-a,b]].map(([u,w])=>[i.x+u*k+w*s,i.z-u*s+w*k]),g=[]; for(let n=0;n<4;n++) for(const [p,y,q,t] of [[V[n],0,V[(n+1)%4],0],[V[n],i.L[4]/100,V[(n+1)%4],i.L[4]/100],[V[n],0,V[n],i.L[4]/100]]){ const f=P.proj(c,asp,p[0],y,p[1]),e=P.proj(c,asp,q[0],t,q[1]); if(f&&e) g.push([...f,...e]); } return {id:i.id,v:i.v,k:i.L[0],n:i.L[1],w:i.L[2],d:i.L[3],h:i.L[4],x:i.x,z:i.z,r:i.r,line:g}; });
+    return {x:c.x,z:c.z,y:c.y,s:c.s,line,items}; }); }; }
+const PhotoJob=(()=>{ let w=null, dead=false, local=null, no=0; const wait=new Map();
+  const src=()=>[SegNet,PoseLib,FitLib,PhotoWork].map(String).join('\n')+'\nconst W=PhotoWork();onmessage=e=>{const {no,m}=e.data;try{postMessage({no,r:W(m,t=>postMessage({no,t}))})}catch(x){postMessage({no,x:String(x)})}}';
+  const here=async(m)=>{ await new Promise(r=>setTimeout(r,60)); return (local||=PhotoWork())(m); };
+  return async(m,tick)=>{ if(m.type==='seg') Object.assign(m,{prog:SEG_PROG,data:SEG_DATA}); if(!w&&!dead) try{ const u=URL.createObjectURL(new Blob([src()],{type:'text/javascript'})); w=new Worker(u); w.onmessage=e=>{ const q=wait.get(e.data.no); if(!q) return; if('t' in e.data) return q.tick?.(e.data.t); wait.delete(e.data.no); 'r' in e.data?q.ok(e.data.r):q.no(Error(e.data.x)); }; w.onerror=()=>{ dead=true; w=null; for(const q of wait.values()) q.no(Error('worker')); wait.clear(); }; }catch{ dead=true; }
+    if(!w) return here(m); try{ return await new Promise((ok,bad)=>{ const n=++no; wait.set(n,{ok,no:bad,tick}); w.postMessage({no:n,m}); }); }catch(e){ if(dead) return here(m); throw e; } }; })();
